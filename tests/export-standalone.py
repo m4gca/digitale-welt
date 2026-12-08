@@ -1,6 +1,6 @@
 """Optional convenience export; the modular source works without this step."""
 from pathlib import Path
-import base64, re, sys
+import base64, json, re, sys
 root = Path(__file__).resolve().parents[1]
 target = Path(sys.argv[1]) if len(sys.argv)>1 else root.parent / 'Digitale-Welt.html'
 html = (root/'index.html').read_text()
@@ -9,6 +9,11 @@ html = re.sub(r'<script defer src="([^"]+)"></script>', lambda m:'<script>\n'+(r
 # Inline scripts must run after the static DOM exists.
 scripts = re.findall(r'<script>.*?</script>', html, re.S)
 html = re.sub(r'<script>.*?</script>', '', html, flags=re.S)
+images = {
+    image.name: 'data:image/jpeg;base64,' + base64.b64encode(image.read_bytes()).decode()
+    for image in sorted((root / 'assets/werkstatt').glob('*.jpg'))
+}
+scripts.insert(0, '<script>window.RL = { workshopAssets: ' + json.dumps(images) + ' };</script>')
 html = html.replace('</body>','\n'+'\n'.join(scripts)+'\n</body>')
 icon='data:image/svg+xml;base64,'+base64.b64encode((root/'assets/icon.svg').read_bytes()).decode()
 html=html.replace('href="assets/icon.svg"','href="'+icon+'"')

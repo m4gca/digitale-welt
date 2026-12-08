@@ -321,3 +321,89 @@ button.depth-jump:hover {background:var(--blue-pale)}
 #aufgabe,#vertiefung {scroll-margin-top:1.25rem}
 @media (max-width:690px) {.depth-practice {grid-template-columns:1fr}}
 .depth-numbers input {display:block;width:100%;min-width:0;min-height:44px;margin-top:.4rem;padding:.65rem;background:var(--surface);border:1px solid #777a70;border-radius:2px;color:var(--ink)}
+
+/* Lesson grids share the same gutters as the title rule. */
+main.wrap:has(.task-page) {width:min(1440px,calc(100% - clamp(32px,6vw,104px)))}
+.task-page,.task-page .prose,.task-page .goal,.task-head>p:not(.crumb) {max-width:none}
+.task-page .task-head h1 {max-width:24ch}
+.task-page .depth-intro,.task-page .concept-note,.task-page .depth-example,.task-page .depth-thresholds {max-width:none}
+.task-page .depth-practice:has(.depth-thresholds) .depth-activity {grid-column:1 / -1}
+.task-body> * {margin-block-end:clamp(1.5rem,3vw,2.4rem)}
+.task-body .prose>p:last-child {margin-bottom:0}
+.task-page .prose p,.task-page .depth-intro p {line-height:1.75}
+.task-page :is(.fields,.depth-matches) {gap:1.15rem clamp(1rem,2.4vw,1.8rem)}
+.task-page :is(.fields,.depth-matches) > * {min-width:0}
+.task-page select {max-width:100%;text-overflow:ellipsis}
+.task-page :is(.fields,.review-list,.depth-matches) label {display:block}
+.task-page :is(.fields,.review-list,.depth-matches) label.tick {display:flex}
+.task-page select,.task-page .depth-numbers input {min-height:46px}
+.review-list {gap:clamp(1rem,2vw,1.65rem);align-items:stretch}
+.review-list>section {
+  min-width:0;display:flex;flex-direction:column;align-items:stretch;
+  padding:clamp(1rem,2.4vw,1.7rem);border:1px solid var(--line);background:var(--surface);
+}
+.review-list>section>div:last-of-type {margin-top:auto}
+.review-list h2 {margin-bottom:.55rem}
+.review-list label {font-size:.92rem;font-weight:650;margin-top:.75rem}
+@media (min-width:721px) {
+  .review-list>section:last-child:nth-child(odd) {grid-column:1 / -1}
+  @supports (grid-template-rows:subgrid) {
+    .review-list>section {display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:.55rem}
+    .review-list>section>h2 {grid-row:1;margin:0}
+    .review-list>section>p:not(.feedback) {grid-row:2;margin:0}
+    .review-list>section>div:last-of-type {grid-row:3;margin:0}
+    .review-list>section>p.feedback {grid-row:4;margin:0}
+  }
+}
+.depth-matches>div {padding:.8rem 1rem;background:var(--surface);border:1px solid var(--line)}
+.depth-practice {gap:clamp(1.25rem,3.8vw,3rem)}
+.task-page .actions {gap:.6rem .8rem}
+.task-page .task-body fieldset {margin-bottom:1.1rem}
+.task-page .table-wrap:focus-visible {outline-offset:0}
+.workshop {border-top:1px solid var(--ink);margin:2rem 0 1.75rem;padding-top:1.5rem;scroll-margin-top:1.25rem}
+.workshop-head h2 {font:500 clamp(1.85rem,4vw,3rem)/1.07 var(--display);letter-spacing:-.04em}
+.workshop-head p:not(.depth-kicker),.workshop-conclusion p,.counter-case p {line-height:1.75}
+.workshop-material {display:grid;grid-template-columns:1fr;gap:clamp(1rem,3vw,2rem);align-items:start;margin-block:1.45rem 1.8rem}
+.workshop-material:has(.workshop-visual) {grid-template-columns:1fr 1.12fr}
+.workshop-material>* {min-width:0}
+.workshop-photo {margin:0;background:var(--surface);border:1px solid var(--line)}
+.workshop-photo img {display:block;width:100%;height:auto;object-fit:contain}
+.workshop-photo figcaption {padding:.75rem 1rem;font-size:.92rem;color:var(--soft)}
+.workshop-photo figcaption span {font-size:.82rem;display:block}
+.workshop-crops {margin:.75rem 0 0;padding:.65rem .95rem;border:1px solid var(--line);background:var(--surface)}
+.workshop-crops>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.75rem 0 .25rem}
+.workshop-crop {margin:0;min-width:0}
+.workshop-crop img {display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
+.workshop-crop img[data-crop="1"] {object-position:left center}
+.workshop-crop figcaption {font-size:.88rem;margin-top:.3rem}
+.workshop-docs {container:workshop-docs / inline-size}
+.workshop-docs h3,.workshop-choices h3,.workshop-conclusion h3 {margin-bottom:.8rem}
+.workshop-document {margin:.65rem 0;padding:.65rem .95rem;border:1px solid var(--line);background:var(--surface)}
+.workshop-document summary {min-height:32px;line-height:1.5}
+.workshop-document>p:last-child {margin-bottom:.25rem}
+.workshop-document .table-wrap {margin-bottom:.35rem}
+.workshop-table th,.workshop-table td {hyphens:auto;overflow-wrap:anywhere}
+.workshop-records {display:none}
+@container workshop-docs (max-width:435px) {
+  .workshop-table {display:none}
+  .workshop-records {display:block;font-size:.91rem}
+  .workshop-records>p {margin:.25rem 0 .55rem}
+  .workshop-records ul {margin:0;padding:0;list-style:none}
+  .workshop-records li {padding:.6rem .7rem;border:1px solid var(--line);background:#f2efe7}
+  .workshop-records dl {margin:.35rem 0 0}
+  .workshop-records dl>div {display:grid;grid-template-columns:1fr 1fr;gap:.45rem;padding:.25rem 0;border-top:1px solid var(--line)}
+  .workshop-records :is(dt,dd) {margin:0;overflow-wrap:anywhere}
+}
+.workshop-flow {margin:1rem 0 .45rem}
+.workshop-flow figcaption {font-weight:650}
+.workshop-flow ol {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:.5rem;list-style-position:inside;margin:.55rem 0 0;padding:0}
+.workshop-flow li {margin:0;padding:.65rem;border:1px solid var(--line);background:#f2efe7}
+.workshop-flow li span {display:block;font-size:.91rem;padding-top:.28rem}
+.workshop-question {padding:.85rem 1rem;margin:0 0 1rem;background:var(--surface)}
+.workshop-question .tick {min-height:44px}
+.workshop-conclusion,.counter-case {margin-top:1.6rem;border-left:3px solid var(--rust);background:#ede9df;padding:1rem 1.1rem .15rem}
+.counter-case {margin-bottom:1.5rem}
+@media (max-width:720px) {
+  .review-list,.workshop-material:has(.workshop-visual) {grid-template-columns:minmax(0,1fr)}
+  .task-page .task-head h1 {max-width:100%}
+}

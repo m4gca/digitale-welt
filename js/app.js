@@ -88,10 +88,13 @@
     const explanation = RL.explanations[entry.id];
     return '<article class="task-page '+topic.id+'"><header class="task-head"><div class="task-toolbar"><p class="crumb"><a href="#themen">Alle Themen</a> / <a href="#'+topic.id+'">'+topic.label+'</a></p>'+
       stepNavigation(previous,next,'Aufgabe',true)+'</div><h1>'+entry.title+'</h1><p>'+entry.description+'</p>'+
-      (RL.depth.pages[entry.id]?'<nav class="task-sections" aria-label="Auf dieser Seite"><button type="button" class="depth-jump" data-page-jump="aufgabe">Erste Aufgabe</button><button type="button" class="depth-jump" data-page-jump="vertiefung">Vertiefung und weitere Übungen</button></nav>':'')+'</header>'+
+      '<nav class="task-sections" aria-label="Auf dieser Seite"><button type="button" class="depth-jump" data-page-jump="aufgabe">Erste Aufgabe</button>'+
+      (RL.depth.pages[entry.id]?'<button type="button" class="depth-jump" data-page-jump="vertiefung">Vertiefung und weitere Übungen</button>':'')+
+      (RL.workshop.has(entry.id)?'<button type="button" class="depth-jump" data-page-jump="werkstatt">Praxisfall mit Unterlagen</button>':'')+'</nav></header>'+
       '<div class="task-body" id="aufgabe" tabindex="-1">'+component.render(entry)+'</div>'+
       (explanation ? '<aside class="concept-note"><h2>'+explanation[0]+'</h2><p>'+explanation[1]+'</p></aside>' : '')+
       RL.depth.render(entry)+
+      RL.workshop.render(entry)+
       (entry.sources?.length?'<details class="task-sources"><summary>Quellen zu dieser Seite</summary><ul>'+sourceLinks(entry.sources)+'</ul></details>':'')+
       stepNavigation(previous || {href:'#'+topic.id,title:topic.label},next || {href:'#themen',title:'Alle Themen'},'Aufgabe')+
       '<nav class="topic-jumps" aria-label="Thema wechseln">'+
@@ -152,6 +155,7 @@
       main.innerHTML=taskPage(entry,component);
       dispose=component.bind(entry)||(()=>{});
       RL.depth.bind(entry);
+      RL.workshop.bind(entry);
       label=entry.title;
     } else if(topic) {
       main.innerHTML=chapter(topic);
