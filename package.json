@@ -1,0 +1,7 @@
+{
+  "name": "digitale-welt",
+  "private": true,
+  "version": "3.1.0",
+  "scripts": {"test:browser": "node tests/browser.cjs"},
+  "devDependencies": {"playwright": "1.62.1"}
+}
