@@ -34,6 +34,10 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const depth = await page.evaluate(()=>RL.depth.pages);
     assert.deepEqual(Object.keys(depth).sort(),sections.flatMap(([,ids])=>ids).sort());
     assert(Object.values(depth).every(item=>item.activities.length===2 && item.explanation && item.example));
+    const mainTasks = await page.evaluate(()=>RL.mainPractice.tasks);
+    assert.deepEqual(Object.keys(mainTasks).sort(),Object.keys(depth).sort());
+    assert(Object.values(mainTasks).every(task=>task.explanation && task.steps.length>=3 && task.review));
+    assert.equal(new Set(Object.values(mainTasks).map(task=>task.review.type)).size,6);
     const [checkpoints,workshops] = await page.evaluate(()=>[Object.keys(RL.workshopCheckpoints),RL.workshopCases]);
     assert.deepEqual(checkpoints.sort(),Object.keys(depth).sort());
     for (const [,ids] of sections) assert.equal(ids.filter(id=>Object.hasOwn(workshops,id)).length,1);
@@ -45,15 +49,42 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       await page.setViewportSize({width,height});
       for(const route of routes){
         await go(route);
-        const info=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.querySelector('main').innerText,document.querySelectorAll('.depth-activity').length,document.querySelectorAll('.counter-case').length,!!document.querySelector('#werkstatt')]);
+        const info=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.querySelector('main').innerText,document.querySelectorAll('.depth-activity').length,document.querySelectorAll('.counter-case').length,!!document.querySelector('#werkstatt'),document.querySelectorAll('#aufgabe .task-method li').length,document.querySelectorAll('#aufgabe .task-review').length]);
         if(route.includes('/')) {
           assert.equal(info[3],2,route+' benötigt zwei sichtbare Vertiefungsaufgaben');
           assert.equal(info[4],1,route+' benötigt eine Gegenprobe');
           assert.equal(info[5],Object.hasOwn(workshops,route.split('/')[1]),route);
+          assert(info[6]>=3,route+' benötigt mehrere Schritte in der Hauptaufgabe');
+          assert.equal(info[7],1,route+' benötigt eine Auswertung in der Hauptaufgabe');
         }
         assert(info[0]<=info[1]+1,`Überlauf bei ${route} @ ${width} × ${height}: ${info[0]}`);
         assert(!/\b(?:45 Min|9:50|Tagesplan|Selbsteinschätzung|Unterrichtsblock|Zielgruppe|Puffer|Rauschlabor)\b/i.test(info[2]),route);
       }
+    }
+    const review=page.locator('#aufgabe-auswertung');
+    const checkMain=()=>review.locator('[data-depth-action="check"]').click();
+    const resultMain=()=>review.locator('[data-depth-result]').innerText();
+    await page.setViewportSize({width:820,height:1180});
+    for (const [group,ids] of sections) for (const id of ids) {
+      await go(group+'/'+id);
+      const task=mainTasks[id].review;
+      if (task.type==='reflect') {
+        await review.locator('summary').click();
+        assert(await review.locator('details[open]').isVisible(),id);
+        continue;
+      }
+      if (task.type==='choose') await review.getByRole('radio').nth(task.correct).check();
+      if (task.type==='match') for (const [index,[,value]] of task.rows.entries()) await review.locator('select').nth(index).selectOption(String(value));
+      if (task.type==='numbers') for (const [index,[,value]] of task.fields.entries()) await review.locator('input').nth(index).fill(String(value).replace('.',','));
+      if (task.type==='mark') for (const [index,[,target]] of task.phrases.entries()) if(target) await review.locator('[data-depth-mark]').nth(index).click();
+      if (task.type==='order') for (const index of task.steps.keys()) {
+        const row=review.locator('.depth-order li').nth(index);
+        const up=review.locator('[data-depth-step="'+index+'"][data-depth-move="-1"]');
+        while (!(await row.locator('[data-depth-step="'+index+'"]').count())) await up.click();
+      }
+      await checkMain();
+      const success={choose:/^Das passt/,match:new RegExp('^'+task.rows?.length+' von '+task.rows?.length),numbers:new RegExp('^'+task.fields?.length+' von '+task.fields?.length),mark:/^Passend markiert/,order:/^Der Ablauf passt/};
+      assert.match(await resultMain(),success[task.type],id);
     }
     await page.setViewportSize({width:390,height:850});
     await go('start'); await shot('digitale-welt-mobil');
@@ -84,6 +115,13 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const bag=page.waitForEvent('download');await click('export-pocket');assert.equal((await bag).suggestedFilename(),'werkzeugkasten.txt');
     await page.locator('[data-remove]').click();assert.match(await page.locator('main').innerText(),/noch keinen Prüfschritt/);
     await go('bilder/rauschen');await byId('step').fill('24');assert.equal(await text('frame-caption'),'Erzeugtes Motiv');
+    await byId('step').fill('14');await click('diffusion-pin');
+    const pinned=await byId('pinned-frame').evaluate(canvas=>canvas.toDataURL());
+    assert.match(await text('pinned-frame-caption'),/Schritt 14/);
+    await page.getByText('Einen anderen Verlauf ausprobieren',{exact:true}).click();
+    await choose('description',1);await click('rerun');await byId('step').fill('14');
+    assert.equal(await byId('pinned-frame').evaluate(canvas=>canvas.toDataURL()),pinned);
+    assert.notEqual(await byId('frame').evaluate(canvas=>canvas.toDataURL()),pinned);
     await go('bilder/prompt');for(const i of [0,1,2,3])await choose('prompt'+i,0);
     await click('prompt-check');assert.match(await text('activity-status'),/deckt die Vorgaben/);
     await go('bilder/versuchsplan');for(const [i,v] of ['AC','BC','CD'].entries())await choose('pair'+i,v);
@@ -112,6 +150,9 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.deepEqual(after.slice(0,8),before.slice(0,8));
     await click('play');await page.getByText('Aktuelle Fassung wird abgespielt.').waitFor();await click('stop');
     await go('ton/hoervergleich');await click('reveal');assert.match(await text('blind-result'),/Temperatur/);await click('next-pair');assert.equal(await text('blind-result'),'');
+    await click('reveal');await click('reveal');
+    assert.equal(await page.locator('#blind-history li').count(),2);
+    assert.match(await text('blind-tally'),/^2 Paare/);
     await go('fakten/termin');
     for(const [i,[document,judgment]] of [['B','widerspricht'],['B','widerspricht'],['C','belegt'],['C','offen']].entries()){
       await choose('d'+i,document);await choose('v'+i,judgment);
@@ -133,8 +174,9 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await click('project-check');assert.match(await text('activity-status'),/4 von 4/);
     await go('ki/alltag');
     const assertAligned = async () => {
-      const [rule,copy,left,right] = await Promise.all(['.task-head','.task-body > .prose:first-child','#case-0','#case-1'].map(sel=>page.locator(sel).boundingBox()));
+      const [rule,copy,left,right] = await Promise.all(['.task-head','.task-body > .prose','#case-0','#case-1'].map(sel=>page.locator(sel).first().boundingBox()));
       assert(Math.abs(rule.x-copy.x)<=1 && Math.abs(rule.width-copy.width)<=1,'Text und Trennlinie benötigen dieselbe Breite');
+      assert(rule.width<=1160 && rule.x>=100,'Die Aufgabe braucht auf dem Desktop deutlich mehr Freiraum');
       assert(Math.abs(left.y-right.y)<=1 && Math.abs(left.height-right.height)<=1,'Die Auswahlfelder einer Reihe müssen fluchten');
     };
     await assertAligned();
@@ -245,6 +287,6 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await fallback.goto(site+'#editing');
     await fallback.waitForFunction(()=>document.querySelector('main').dataset.route==='bearbeiten/maske');
     assert.match(await fallback.locator('h1').textContent(),/Geschenk umfärben/);
-    console.log('PASS: '+routes.length+' Ansichten in '+sizes.length+' Bildschirmformaten, 94 Vertiefungsübungen, 47 Gegenproben, 10 Praxisfälle, Bildmaterial, Navigation, Audio, lokaler Export und keine externen Seitenanfragen.');
+    console.log('PASS: '+routes.length+' Ansichten in '+sizes.length+' Bildschirmformaten, 47 verlängerte Hauptaufgaben, 94 Vertiefungsübungen, 47 Gegenproben, 10 Praxisfälle, Bildmaterial, Navigation, Audio und lokaler Export.');
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

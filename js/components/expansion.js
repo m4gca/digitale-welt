@@ -25,7 +25,9 @@
         ['Ein Spamfilter sortiert eine neue Mail aus','Das Modell wurde mit bereits eingeordneten Mails trainiert.','pred','Es ordnet eine bisher unbekannte Mail anhand gelernter Merkmale ein.'],
         ['Ein Chatbot entwirft drei Überschriften','Du beschreibst das passende Publikum. Der Chatbot formuliert Vorschläge.','gen','Das System erzeugt neue Texte.'],
         ['Ein Kartenleser prüft die Gültigkeit','Eine vorgegebene Tabelle enthält die zulässigen Ticketkennungen.','fixed','Der Leser gleicht die Kennung mit einer festen Liste ab.'],
-        ['Eine App schätzt Wartezeit','Sie nutzt frühere Messungen und die aktuelle Anzahl von Fahrzeugen.','pred','Die App schätzt eine spätere Größe. Auch eine plausible Schätzung kann falsch sein.']
+        ['Eine App schätzt Wartezeit','Sie nutzt frühere Messungen und die aktuelle Anzahl von Fahrzeugen.','pred','Die App schätzt eine spätere Größe. Auch eine plausible Schätzung kann falsch sein.'],
+        ['Eine Haltestellen-App zeigt einen Hinweis','Sie übernimmt den Satz zu einer Baustelle unverändert aus dem freigegebenen Fahrplan.','fixed','Diese Funktion ruft eine vorgegebene Nachricht ab.'],
+        ['Eine Haltestellen-App formuliert denselben Hinweis einfacher','Sie erzeugt aus der freigegebenen Meldung einen neuen, kürzeren Wortlaut.','gen','Die Sachangabe ist gleich geblieben. Die Formulierung ist neu.']
       ],
       after:'<h2>Zwei Systeme können gleich aussehen</h2><p>Eine App kann Wartezeiten mit einer festen Formel oder mit einem gelernten Modell schätzen. Am Bildschirm sieht beides ähnlich aus. Achte deshalb bei einem neuen Beispiel darauf, wie das Ergebnis zustande kommt und was das Werkzeug verspricht.</p>'
     },
@@ -37,7 +39,9 @@
         ['Abgabe im Bewerbungsportal','Zwei Chats nennen verschiedene Fristen für dieselbe Stelle.','source','Öffne die Ausschreibung oder das offizielle Portal. Unsicherheit klärst du beim Betrieb.'],
         ['Eine private Auseinandersetzung','Es geht darum, was du einer anderen Person zusagen möchtest.','talk','Die Entscheidung hängt von deiner Lage und deinen Grenzen ab. Kläre offene Punkte mit der Person.'],
         ['Beispielaufgaben zum Wiederholen','Du hast fertige Lernnotizen und willst das Wissen ohne Unterlagen abrufen.','draft','Eine KI kann Übungsfragen vorschlagen. Vergleiche Lösungen mit deinen Unterlagen.'],
-        ['Aktuelle Hausordnung der Werkstatt','In einer alten Mail und auf einem internen Aushang stehen verschiedene Angaben.','source','Lies die gültige Fassung oder frage die zuständige Person.']
+        ['Aktuelle Hausordnung der Werkstatt','In einer alten Mail und auf einem internen Aushang stehen verschiedene Angaben.','source','Lies die gültige Fassung oder frage die zuständige Person.'],
+        ['Eine Reklamation als Ausnahme genehmigen','Die geltende Regel ist klar. Für eine Sonderzusage fehlt aber die Zustimmung des Teams.','talk','Die zuständige Person muss die Ausnahme prüfen und verantworten.'],
+        ['Aus einer freigegebenen Anleitung ein Merkblatt machen','Die Schritte stehen fest. Der Text soll kürzer werden und alle Warnhinweise behalten.','draft','Ein Entwurf kann kürzen. Danach prüft ihr alle Arbeitsschritte und Warnhinweise gegen die Anleitung.']
       ],
       after:'<h2>Nutzen und Risiko hängen zusammen</h2><p>Bei einem korrigierbaren Formulierungsvorschlag lässt sich leicht prüfen, ob er passt. Bei verbindlichen Terminen oder persönlichen Informationen können Fehler oder unnötige Eingaben Folgen haben. Überlege vor dem Einsatz, wie du das Ergebnis überprüfen kannst.</p>'
     },
@@ -49,7 +53,9 @@
         ['Die Tür prüft die Bedingungen','Bei einer Annäherung soll sie öffnen, wenn kein Fehler gemeldet ist.','logic','Die Steuerung verarbeitet Eingangssignale und entscheidet, welcher Befehl ausgegeben wird.'],
         ['Die Tür bewegt sich','Ein Elektromotor setzt den Befehl in Bewegung um.','motor','Der Motor ist hier der Aktor.'],
         ['Die Tür meldet ihre tatsächliche Position','Ein Schalter gibt zurück, ob die Tür ganz offen ist.','sensor','Das Rücksignal ist eine neue Eingabe für die Steuerung.'],
-        ['Das Gebäude signalisiert eine Störung','Eine Warnleuchte geht an.','motor','Auch eine Leuchte kann als Aktor ein Signal nach außen ausgeben.']
+        ['Das Gebäude signalisiert eine Störung','Eine Warnleuchte geht an.','motor','Auch eine Leuchte kann als Aktor ein Signal nach außen ausgeben.'],
+        ['In der Tür steht noch ein Gegenstand','Eine Lichtschranke meldet einen unterbrochenen Strahl.','sensor','Das Bauteil liefert eine Beobachtung zur Türöffnung.'],
+        ['Die Tür stoppt beim Schließen','Aus dem Signal „Strahl unterbrochen“ folgt der Befehl, den Motor anzuhalten.','logic','Die Steuerung übersetzt die Messung in einen neuen Befehl.']
       ],
       after:'<h2>Technik ohne Computer</h2><p>Auch eine Fahrradkette, eine Zange oder eine Waage sind Technik. Sie lösen Aufgaben über Materialien, Hebel oder Bewegung. Digitale Technik kommt dazu, wenn Informationen in einem digitalen System gespeichert oder verarbeitet werden. Bei der automatischen Tür arbeiten Mechanik, Elektronik und Programm zusammen.</p>'
     },
@@ -60,7 +66,9 @@
         ['Das Band meldet „kein Gegenstand“, obwohl eine Schachtel davorliegt','Das Signal bleibt gleich, wenn du die Schachtel näher heranschiebst.','input','Bevor du die Regel änderst, prüfe, ob die Messung überhaupt ankommt und plausibel ist.'],
         ['Die Steuerung meldet „Stopp“, das Modellband bewegt sich weiter','Das Eingabesignal ist korrekt und die Regel erzeugt den Stopp-Befehl.','motor','Untersuche, ob und wie der Befehl am Antrieb umgesetzt wird.'],
         ['Eine korrekt erkannte rote Schachtel landet beim blauen Stapel','Im Protokoll wird „rot“ erkannt und „nach links zum blauen Stapel“ ausgegeben.','logic','Das Problem liegt im Beispiel in der Zuordnung von Farbe zu Ziel.'],
-        ['Die Oberfläche zeigt „Antrieb läuft“, die Rollen bewegen sich nicht','Die Steuerung gibt den Befehl aus, eine Rückmeldung von der Mechanik gibt es noch nicht.','motor','Eine Anzeige für einen Befehl ist kein Beleg dafür, dass sich etwas tatsächlich bewegt.']
+        ['Die Oberfläche zeigt „Antrieb läuft“, die Rollen bewegen sich nicht','Die Steuerung gibt den Befehl aus, eine Rückmeldung von der Mechanik gibt es noch nicht.','motor','Eine Anzeige für einen Befehl ist kein Beleg dafür, dass sich etwas tatsächlich bewegt.'],
+        ['Ein leerer Arbeitsplatz wird als belegt gemeldet','Der Rohwert bleibt auch ohne Last unverändert hoch.','input','Zuerst den Rohwert und die Messstelle gegen eine bekannte leere Fläche prüfen.'],
+        ['Das Modell sortiert ein korrekt erkanntes Einzelstück zweimal','Für dasselbe Eingangssignal erscheinen zwei Startbefehle im Protokoll.','logic','Die Befehle zeigen, dass der Ablauf die Eingabe mehrfach verarbeitet.']
       ],
       after:'<h2>Eine Vermutung nach der anderen prüfen</h2><p>Prüfe zuerst, welches Signal anliegt, dann den ausgegebenen Befehl und schließlich die sichtbare Reaktion. So kannst du erklären, an welcher Stelle der Ablauf abweicht. Bei echten Anlagen übernehmen Eingriffe die dafür zuständigen Fachkräfte.</p>'
     },
@@ -72,7 +80,9 @@
         ['Eine Nachricht zu einer Lieferverzögerung vorbereiten','Der neue Termin steht fest. Für verschiedene Kunden werden verständliche Formulierungen gebraucht.','assist','Software kann Varianten formulieren. Das Team prüft Zusagen und Ton vor dem Versand.'],
         ['Einen strittigen Auftrag neu priorisieren','Zwei Kunden brauchen denselben Ersatz. Die Verträge enthalten Ausnahmen.','human','Die Abwägung braucht Kontext. Die verantwortliche Person begründet, wie sie mit den Ausnahmen umgeht.'],
         ['Eine Liste auf doppelte Artikelnummern prüfen','Jede Nummer darf in der Liste nur einmal vorkommen.','auto','Diese Kontrolle folgt einer festen Regel. Ob zwei Artikel zusammengelegt werden dürfen, ist eine andere Frage.'],
-        ['Eine Lösung für eine wiederkehrende Störung vorschlagen','Messprotokolle geben Hinweise, ein eindeutiger Fehler wurde noch nicht gefunden.','assist','Eine Auswertung kann Muster zeigen. Eine Fachkraft prüft die Ursache und entscheidet über den Eingriff.']
+        ['Eine Lösung für eine wiederkehrende Störung vorschlagen','Messprotokolle geben Hinweise, ein eindeutiger Fehler wurde noch nicht gefunden.','assist','Eine Auswertung kann Muster zeigen. Eine Fachkraft prüft die Ursache und entscheidet über den Eingriff.'],
+        ['Bestellungen ohne Menge markieren','Die Liste enthält dafür ein Pflichtfeld. Ein leeres Feld löst eine Meldung aus.','auto','Ob eine Zeile unvollständig ist, lässt sich per Regel erkennen. Welche Menge fehlt, muss jemand klären.'],
+        ['Eine unklare Ersatzteillieferung trotz Warnung bestätigen','Die Nummer passt, die Bauform stimmt im Foto jedoch nicht mit der Zeichnung überein.','human','Ein Teammitglied muss die widersprüchlichen Hinweise klären, bevor es die Lieferung bestätigt.']
       ],
       after:'<h2>Berufe bestehen aus mehreren Tätigkeiten</h2><p>Ein Betrieb kann Mengen automatisch berechnen und trotzdem Personal für Reklamationen, Reparaturen und Planung benötigen. Wenn sich ein Beruf verändert, lohnt sich der Blick auf seine einzelnen Aufgaben. Frag im Praktikum, welche Entscheidungen heute anders vorbereitet werden und wer sie freigibt.</p>'
     }

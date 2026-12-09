@@ -30,6 +30,6 @@ Warum liefert derselbe Bildauftrag zwei verschiedene Motive? Welche Information 
 
 ## Inhalt und Technik
 
-Die Website umfasst **47 interaktive Aufgaben**, **94 Vertiefungsübungen**, **47 Gegenproben** und **10 längere Praxisfälle**. Ein Glossar erklärt Fachbegriffe am jeweiligen Beispiel. Der Werkzeugkasten sammelt ausgewählte Prüfschritte im eigenen Browser und kann sie als Text exportieren. Lesematerial zu KI-Halluzinationen und Dark Patterns sowie Links zu Fachquellen sind in die passenden Themen eingebunden.
+Die Website umfasst **47 interaktive Hauptaufgaben**, **94 Vertiefungsübungen**, **47 Gegenproben** und **10 längere Praxisfälle**. Jede Hauptaufgabe verbindet mehrere Arbeitsschritte mit einer eigenen Auswertung. Ein Glossar erklärt Fachbegriffe am jeweiligen Beispiel. Der Werkzeugkasten sammelt ausgewählte Prüfschritte im eigenen Browser und kann sie als Text exportieren. Lesematerial zu KI-Halluzinationen und Dark Patterns sowie Links zu Fachquellen sind in die passenden Themen eingebunden.
 
 Digitale Welt besteht aus HTML, CSS und JavaScript. Inhalte, Interaktionen und Gestaltung liegen in getrennten Modulen. Bild- und Tonexperimente berechnen vereinfachte Modelle im Browser. Die Website eignet sich für GitHub Pages und funktioniert ohne Anmeldung oder Serveranwendung.

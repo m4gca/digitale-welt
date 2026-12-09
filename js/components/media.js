@@ -56,9 +56,12 @@
     diffusion: {
       render: () => `<div class="prose"><p>Die Simulation beginnt mit einem Muster aus zufälligen Bildpunkten. Stell den Regler auf den Anfang, dann ungefähr in die Mitte. Ab wann erkennst du eine Form?</p></div>
       <div class="instrument dark">
-        <div class="diffusion-layout">${figures([['frame','Bildzustand','Berechneter Zustand zwischen Rauschen und Motiv']])}
+        <div class="diffusion-layout"><div class="image-pair">
+          <figure><canvas id="frame" role="img" aria-label="Berechneter Zustand zwischen Rauschen und Motiv"></canvas><figcaption id="frame-caption">Bildzustand</figcaption></figure>
+          <figure id="diffusion-reference" hidden><canvas id="pinned-frame" role="img" aria-label="Festgehaltener Zustand zum Vergleich"></canvas><figcaption id="pinned-frame-caption"></figcaption></figure>
+        </div>
           <div><label>Bildzustand <output id="step-out">0 / 24</output><input id="step" type="range" min="0" max="24" value="0"></label>
-          ${buttons([['animation','Entwicklung abspielen']])}
+          ${buttons([['animation','Entwicklung abspielen'],['diffusion-pin','Bildzustand zum Vergleich festhalten']])}
           <details><summary>Einen anderen Verlauf ausprobieren</summary><div class="fields">${settings}</div><button id="rerun">Neuen Verlauf berechnen</button></details>${status()}</div>
         </div>
       </div>
@@ -66,7 +69,8 @@
       <section class="prose"><h2>Gleicher Anfang, anderer Auftrag</h2><p>Wähle die gleiche Startzahl mit einem anderen Text. Vergleiche den ersten und den letzten Bildzustand. Erkläre deinem Gegenüber, an welcher Stelle sich die beiden Anfragen auswirken.</p>
       <details><summary>Wie diese Simulation rechnet</summary><p>Der Browser kennt 24 kleine mögliche Szenen. Bei jedem Schritt berechnet er, welche davon zum aktuellen Bildzustand passen. Aus dieser Verteilung schätzt er den nächsten Zustand. Bildgeneratoren mit neuronalen Netzen lernen aus viel größeren Datensätzen. Viele rechnen in einer komprimierten Darstellung und wandeln das Ergebnis am Schluss in ein Bild um.</p></details></section>`,
       bind: () => {
-        let frames = img.sample(24,0,4);
+        let runSeed = 24, runPrompt = 0;
+        let frames = img.sample(runSeed,runPrompt,4);
         let timer = null;
         const range = get('step');
         const animation = get('animation');
@@ -77,6 +81,13 @@
           draw('frame',frames[step],step === 0 ? 'Zufallsmuster' : step === 24 ? 'Erzeugtes Motiv' : 'Zwischenbild '+step);
         };
         range.oninput = () => {stop(); render();};
+        get('diffusion-pin').onclick = () => {
+          stop();
+          const step = Number(range.value);
+          get('diffusion-reference').hidden = false;
+          draw('pinned-frame',frames[step],'Vergleich · Schritt '+step+' · Startzahl '+runSeed+' · '+prompts[runPrompt]);
+          get('activity-status').textContent = 'Bildzustand '+step+' festgehalten. Du kannst einen anderen Verlauf berechnen.';
+        };
         animation.onclick = () => {
           if (timer) {stop(); return;}
           range.value = 0; render(); animation.textContent='Anhalten';
@@ -86,7 +97,9 @@
           const number = seed();
           if (number === undefined) return;
           stop();
-          frames = img.sample(number,+get('description').value,4);
+          runSeed = number;
+          runPrompt = Number(get('description').value);
+          frames = img.sample(runSeed,runPrompt,4);
           range.value = 0; render();
           get('activity-status').textContent = 'Verlauf neu berechnet.';
         };
@@ -221,11 +234,14 @@
     render: () => `<div class="prose"><p>Beide Varianten verwenden dieselbe Startzahl. Eine gibt häufigen Übergängen mehr Gewicht. Höre beide an oder vergleiche die Folgen. Welche hat mehr direkte Wiederholungen? Welcher Schluss gefällt dir für einen kurzen Clip?</p></div>
     <div class="instrument sound"><div id="blind-samples"></div>
       ${buttons([['reveal','Einstellungen aufdecken'],['next-pair','Nächstes Paar'],['stop','Ton stoppen']])}
-      <p class="feedback" id="blind-result" role="status"></p>${status()}</div><section class="prose"><h2>Vergleiche mehrere Paare</h2><p>Notiere dir im Kopf, wann die kühnere Variante mehr Sprünge macht. Findest du ein Paar, bei dem beide fast gleich klingen? Eine Einstellung verändert Auswahlwahrscheinlichkeiten. Jede einzelne Tonfolge bleibt eine Stichprobe.</p></section>`,
+      <p class="feedback" id="blind-result" role="status"></p>
+      <section id="blind-record" class="blind-record" hidden><h2>Vergleichsprotokoll</h2><p id="blind-tally"></p><ol id="blind-history"></ol></section>${status()}</div><section class="prose"><h2>Vergleiche mehrere Paare</h2><p>Wann macht die kühnere Variante mehr Sprünge? Findest du ein Paar, bei dem beide fast gleich klingen? Eine Einstellung verändert Auswahlwahrscheinlichkeiten. Jede einzelne Tonfolge bleibt eine Stichprobe.</p></section>`,
     bind: () => {
       const player = makePlayer();
       let round = 0, pair = [], temperatures = [];
       const trials=[24,43,98,219,722,418];
+      const compared = new Map();
+      const repetitions = notes => notes.filter((note,i)=>i>0&&note===notes[i-1]).length;
       function refresh() {
         player.stop();
         temperatures = round%2===0 ? [1.8,.4] : [.4,1.8];
@@ -238,7 +254,22 @@
       get('next-pair').onclick=()=>{round++;refresh();get('activity-status').textContent='Neues Vergleichspaar geladen.';};
       get('stop').onclick=()=>{player.stop();get('activity-status').textContent='Wiedergabe gestoppt.';};
       get('reveal').onclick=()=>{
-        get('blind-result').textContent=pair.map((notes,i)=>(i?'B':'A')+': Temperatur '+temperatures[i].toLocaleString('de-DE')+', '+notes.filter((n,j)=>j>0&&n===notes[j-1]).length+' direkte Wiederholungen').join(' · ');
+        const values = pair.map(repetitions);
+        get('blind-result').textContent=values.map((count,i)=>(i?'B':'A')+': Temperatur '+temperatures[i].toLocaleString('de-DE')+', '+count+' direkte Wiederholungen').join(' · ');
+        const low = temperatures.indexOf(.4);
+        const trial = round % trials.length;
+        compared.set(trial,[values[low],values[1-low]]);
+        const results = [...compared];
+        const lower = results.filter(([, [a,b]])=>a>b).length;
+        const higher = results.filter(([, [a,b]])=>a<b).length;
+        get('blind-record').hidden = false;
+        get('blind-history').replaceChildren(...results.map(([index,[a,b]])=>{
+          const row = document.createElement('li');
+          row.textContent = 'Paar '+(index+1)+': '+a+' bei niedriger, '+b+' bei höherer Temperatur';
+          return row;
+        }));
+        const total = results.length===1 ? '1 Paar' : results.length+' Paare';
+        get('blind-tally').textContent = total+' · mehr Wiederholungen bei niedriger Temperatur: '+lower+' · bei höherer: '+higher+' · gleich: '+(results.length-lower-higher);
       };
       refresh(); return player.dispose;
     }

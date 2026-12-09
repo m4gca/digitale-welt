@@ -154,13 +154,22 @@
     }
   };
 
+  RL.depth.renderActivity = function(activity,id) {
+    return paragraphs(activity.situation)+formats[activity.type].render(activity,id);
+  };
+
+  RL.depth.bindActivity = function(root,activity) {
+    const target=root.querySelector('[data-depth-result]');
+    formats[activity.type].bind?.(root,activity,text=>{target.textContent=text;});
+  };
+
   RL.depth.render = function(entry) {
     const page=RL.depth.pages[entry.id];
     if(!page) return '';
     const cards=page.activities.map((activity,i)=>{
       const id='depth-'+entry.id+'-'+i;
       return '<section class="depth-activity depth-'+activity.type+'" aria-labelledby="'+id+'-title" data-depth-activity="'+i+'">'+
-        '<h3 id="'+id+'-title">'+esc(activity.title)+'</h3>'+paragraphs(activity.situation)+formats[activity.type].render(activity,id)+'</section>';
+        '<h3 id="'+id+'-title">'+esc(activity.title)+'</h3>'+RL.depth.renderActivity(activity,id)+'</section>';
     }).join('');
     return '<section class="depth" id="vertiefung" tabindex="-1" aria-labelledby="depth-heading"><div class="depth-intro">'+
       '<p class="depth-kicker">Vertiefung</p><h2 id="depth-heading">'+esc(page.title)+'</h2>'+paragraphs(page.explanation)+'</div>'+
@@ -171,9 +180,7 @@
     const page=RL.depth.pages[entry.id];
     if(!page) return;
     document.querySelectorAll('[data-depth-activity]').forEach(root=>{
-      const activity=page.activities[Number(root.dataset.depthActivity)];
-      const target=root.querySelector('[data-depth-result]');
-      if(formats[activity.type].bind) formats[activity.type].bind(root,activity,text=>{target.textContent=text;});
+      RL.depth.bindActivity(root,page.activities[Number(root.dataset.depthActivity)]);
     });
     document.querySelectorAll('[data-page-jump]').forEach(button=>{
       button.onclick=()=>{

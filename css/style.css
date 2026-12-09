@@ -320,10 +320,10 @@ button.depth-jump:hover {background:var(--blue-pale)}
 .depth-activity table {font-size:.9rem}
 #aufgabe,#vertiefung {scroll-margin-top:1.25rem}
 @media (max-width:690px) {.depth-practice {grid-template-columns:1fr}}
-.depth-numbers input {display:block;width:100%;min-width:0;min-height:44px;margin-top:.4rem;padding:.65rem;background:var(--surface);border:1px solid #777a70;border-radius:2px;color:var(--ink)}
+.depth-numbers input,.task-review input[inputmode="decimal"] {display:block;width:100%;min-width:0;min-height:44px;margin-top:.4rem;padding:.65rem;background:var(--surface);border:1px solid #777a70;border-radius:2px;color:var(--ink)}
 
 /* Lesson grids share the same gutters as the title rule. */
-main.wrap:has(.task-page) {width:min(1440px,calc(100% - clamp(32px,6vw,104px)))}
+main.wrap:has(.task-page) {width:min(1160px,calc(100% - clamp(32px,8.5vw,160px)))}
 .task-page,.task-page .prose,.task-page .goal,.task-head>p:not(.crumb) {max-width:none}
 .task-page .task-head h1 {max-width:24ch}
 .task-page .depth-intro,.task-page .concept-note,.task-page .depth-example,.task-page .depth-thresholds {max-width:none}
@@ -360,6 +360,23 @@ main.wrap:has(.task-page) {width:min(1440px,calc(100% - clamp(32px,6vw,104px)))}
 .task-page .actions {gap:.6rem .8rem}
 .task-page .task-body fieldset {margin-bottom:1.1rem}
 .task-page .table-wrap:focus-visible {outline-offset:0}
+.task-method {margin:0 0 1.65rem;padding:0 0 1.2rem;border-bottom:1px solid var(--line)}
+.task-method h2,.task-review h2 {margin-bottom:.55rem;font-size:1.26rem}
+.task-method p,.task-review>p {line-height:1.7}
+.task-method ol {margin:0;padding-left:1.35rem}
+.task-method li {padding-left:.2rem}
+.task-method li::marker {color:var(--blue);font-weight:700}
+.task-review {padding:clamp(1rem,3vw,1.8rem);border:1px solid var(--line);border-left:3px solid var(--blue);background:var(--surface)}
+.task-review .depth-matches>div,.task-review fieldset {background:var(--paper)}
+.task-review .feedback:empty {display:none}
+.diffusion-layout:has(#diffusion-reference:not([hidden])) {grid-template-columns:1fr;align-items:start}
+.diffusion-layout .image-pair:has(#diffusion-reference:not([hidden])) {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+@media (min-width:901px) {
+  .diffusion-layout:has(#diffusion-reference:not([hidden])) {grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+}
+.blind-record {margin-top:1rem;padding:1rem 1rem .75rem;border-top:1px solid var(--line);background:var(--paper)}
+.blind-record h2 {margin-bottom:.4rem;font-size:1.15rem}
+.blind-record ol {margin:0;padding-left:1.4rem}
 .workshop {border-top:1px solid var(--ink);margin:2rem 0 1.75rem;padding-top:1.5rem;scroll-margin-top:1.25rem}
 .workshop-head h2 {font:500 clamp(1.85rem,4vw,3rem)/1.07 var(--display);letter-spacing:-.04em}
 .workshop-head p:not(.depth-kicker),.workshop-conclusion p,.counter-case p {line-height:1.75}
