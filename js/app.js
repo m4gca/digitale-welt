@@ -118,7 +118,6 @@
       ['Quellenprüfung und manipulative Gestaltung',['blm','hall','vz','types','edpb']]
     ];
     return '<div class="plain-page"><h1>Quellen</h1><p>Die Dokumente und Anbieter in den Übungen sind erfunden. Hier kannst du die fachlichen Grundlagen nachlesen.</p>'+groups.map(([title,ids])=>'<section><h2>'+title+'</h2><ul class="source-list">'+sourceLinks(ids)+'</ul></section>').join('')+
-      '<section><h2>Lesematerial</h2><ul class="source-list"><li><a href="assets/material/grundlagen.pdf" target="_blank" rel="noopener">KI-Halluzinationen und Dark Patterns (PDF)</a></li></ul></section>'+
       '<section><h2>Lokal gespeicherte Notizen</h2><p>Gemerkte Prüfschritte bleiben in deinem Browser. Beim Öffnen externer Quellen wechselst du auf die Website des jeweiligen Anbieters.</p></section></div>';
   }
   function bindSaved(route) {
