@@ -46,6 +46,11 @@
     ]}
   ];
   RL.glossary = [
+    ['Token','Ein Textstück, das ein Sprachmodell verarbeitet. Aus einem Wort können mehrere solcher Stücke werden.'],
+    ['Feed','Die Folge von Beiträgen, die eine App für dich zusammenstellt.'],
+    ['Filterblase','Wenn du immer wieder Ähnliches vorgeschlagen bekommst, begegnen dir andere Sichtweisen womöglich seltener.'],
+    ['BPM','Schläge pro Minute. Bei 120 BPM hörst du zwei Grundschläge pro Sekunde.'],
+    ['Tonspur','Ein Teil einer Aufnahme, den du einzeln anhören oder stummschalten kannst. In einem Song hat zum Beispiel der Bass eine eigene Spur.'],
     ['Prompt','Deine Beschreibung oder Anweisung. „Ein Saal mit leerer Bühne, ohne Schrift“ ist ein Bildprompt.'],
     ['Seed','Startzahl für den Zufallsgenerator. Mit demselben Werkzeug und denselben Einstellungen kannst du einen Versuch damit oft nachstellen.'],
     ['Rauschen','Ein Muster aus zufälligen Werten. Als Bild erinnert es an Schnee auf einem alten Bildschirm.'],

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Digitale Welt: KI, Medien, Technik, Robotik und Digitalisierung praktisch erkunden.">
-  <meta name="theme-color" content="#f5f2eb">
+  <meta name="theme-color" content="#ffffff">
   <title>Digitale Welt</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
@@ -32,20 +32,31 @@
   <script defer src="js/content/hauptaufgaben/ki-und-arbeit.js"></script>
   <script defer src="js/content/hauptaufgaben/bild-und-ton.js"></script>
   <script defer src="js/content/hauptaufgaben/quellen-und-alltag.js"></script>
+  <link rel="stylesheet" href="css/welt.css">
+  <script defer src="js/core/lernen.js"></script>
+  <script defer src="js/components/entdecken.js"></script>
+  <script defer src="js/components/experimente.js"></script>
+  <script defer src="js/components/bildstudio.js"></script>
+  <script defer src="js/components/musikstudio.js"></script>
+  <script defer src="js/components/lernschritte.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site-header">
     <div class="top wrap">
-      <a class="wordmark" href="#start">Digitale Welt<span>.</span></a>
-      <a class="pocket-link" href="#werkzeugkasten">Werkzeugkasten<span id="saved-count"></span></a>
+      <a class="wordmark" href="#start"><span class="planet" aria-hidden="true"></span>Digitale Welt</a>
+      <nav class="major" aria-label="Hauptnavigation">
+        <a href="#start">Start</a><a href="#themen">Themen</a><a href="#experimente">Experimente</a>
+        <a href="#werkzeugkasten">Werkzeugkasten<span id="saved-count"></span></a>
+      </nav>
+      <a id="progress-link" href="#fortschritt"><span id="trophy"></span><span class="progress-label">Fortschritt <b data-total></b><span class="meter"><i data-total-bar></i></span></span></a>
     </div>
-    <div class="mobile-topics wrap"><a href="#themen">Alle Themen</a><span id="current-topic"></span></div>
-    <nav class="tabs wrap" aria-label="Themen" id="topics"></nav>
   </header>
   <main id="main" class="wrap" tabindex="-1"></main>
-  <footer class="wrap"><a href="#start">Digitale Welt</a><a href="#begriffe">Begriffe</a><a href="#quellen">Quellen</a></footer>
+  <footer class="wrap"><a href="#start">Digitale Welt</a><a href="#begriffe">Begriffe</a><a href="#quellen">Quellen</a><a href="#fortschritt">Meine Abzeichen</a></footer>
+  <div id="reward" role="status" hidden></div>
+  <dialog id="zoom" aria-label="Großes Bild"><form method="dialog"><button aria-label="Schließen">×</button></form><img alt=""></dialog>
   <noscript>Aktiviere JavaScript, um die Übungen zu öffnen.</noscript>
 </body>
 </html>

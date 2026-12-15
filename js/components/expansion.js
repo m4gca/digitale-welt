@@ -18,7 +18,7 @@
   };
   const checkCards = {
     systems:{
-      intro:'<p>Ein Fahrkartenautomat rechnet den Preis für zwei Karten zusammen. Ein Mailfilter erkennt typische Merkmale von Spam. Ein Chatbot liefert einen neuen Text. Alle drei arbeiten mit Eingaben und Regeln oder Modellen. In diesen Beispielen ist entscheidend, ob das System eine feste Anweisung ausführt, etwas einordnet oder neue Inhalte erzeugt.</p>',
+      intro:'<p>Der Fahrkartenautomat addiert zwei Preise. Ein Mailfilter erkennt Spam. Wie unterscheidet sich beides von einem Chatbot, der dir eine Nachricht schreibt?</p>',
       choices:[['fixed','Feste Regel ausführen'],['pred','Einordnen oder vorhersagen'],['gen','Einen neuen Inhalt erzeugen']],
       rows:[
         ['Ein Taschenrechner berechnet die Summe','Nach der Eingabe „19 + 26“ führt er die festgelegte Rechenoperation aus.','fixed','Die Rechenoperation ist festgelegt. Sie wird für diese Rechnung nicht aus Beispielen gelernt.'],
@@ -46,7 +46,7 @@
       after:'<h2>Nutzen und Risiko hängen zusammen</h2><p>Bei einem korrigierbaren Formulierungsvorschlag lässt sich leicht prüfen, ob er passt. Bei verbindlichen Terminen oder persönlichen Informationen können Fehler oder unnötige Eingaben Folgen haben. Überlege vor dem Einsatz, wie du das Ergebnis überprüfen kannst.</p>'
     },
     parts:{
-      intro:'<p>Bei einer automatischen Tür misst ein Bauteil etwas, ein anderes verarbeitet die Information und ein drittes bewegt die Tür. Diese Aufteilung findest du auch bei einem Aufzug oder einer einfachen Heizung. Ordne die Schritte in der Tür zu.</p>',
+      intro:'<p>Die Tür öffnet sich, sobald du davorstehst. Wer erkennt dich, wer entscheidet und wer bewegt die Tür?</p>',
       choices:[['sensor','Sensor: etwas messen'],['logic','Steuerung: entscheiden'],['motor','Aktor: etwas ausführen']],
       rows:[
         ['Eine Person kommt näher','Der Abstand zur Tür wird erkannt.','sensor','Ein Sensor liefert Informationen aus der Umgebung.'],
@@ -73,7 +73,7 @@
       after:'<h2>Eine Vermutung nach der anderen prüfen</h2><p>Prüfe zuerst, welches Signal anliegt, dann den ausgegebenen Befehl und schließlich die sichtbare Reaktion. So kannst du erklären, an welcher Stelle der Ablauf abweicht. Bei echten Anlagen übernehmen Eingriffe die dafür zuständigen Fachkräfte.</p>'
     },
     jobs:{
-      intro:'<p>Ein Betrieb möchte Abläufe vereinfachen. Ordne jede Tätigkeit danach ein, ob sie sich mit einer festen Regel abwickeln lässt, ob Software Vorschläge liefern kann oder ob im Beispiel eine Person entscheidet.</p>',
+      intro:'<p>Ein Betrieb will Arbeit abgeben. Wo reicht eine feste Regel, wo kann Software helfen und wer trifft die Entscheidung?</p>',
       choices:[['auto','Automatisch nach einer klaren Regel'],['assist','Mit einem Vorschlag unterstützen'],['human','Im Team entscheiden und verantworten']],
       rows:[
         ['Vollständig erfasste Artikelmengen zusammenzählen','Alle Bestellungen liegen in derselben Tabelle vor.','auto','Das Rechnen ist klar definiert. Bei fehlenden Einträgen muss jemand klären, was passiert ist.'],

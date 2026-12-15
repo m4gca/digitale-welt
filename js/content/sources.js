@@ -13,3 +13,10 @@ RL.sources=[
 {id:'edpb',title:'Europäischer Datenschutzausschuss: Guidelines 03/2022 (Fassung 2023)',url:'https://www.edpb.europa.eu/documents/guideline/guidelines-032022-on-deceptive-design-patterns-in-social-media-platform_en',note:'Offizielle Leitlinien · Gestaltung von Datenschutzentscheidungen in sozialen Medien.'},
 ];
 RL.sourceLinks=ids=>ids.map(id=>{const s=RL.sources.find(s=>s.id===id);return `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.title}</a>`;}).join(' · ');
+RL.sources.push(
+  {id:'tokens',title:'Google · Wie ein Sprachmodell die nächste Einheit vorhersagt',url:'https://developers.google.com/machine-learning/crash-course/llm'},
+  {id:'recs',title:'Google · Sortierung und Vielfalt in Empfehlungssystemen',url:'https://developers.google.com/machine-learning/recommendation/dnn/re-ranking'},
+  {id:'earthrise',title:'NASA · Apollo 8, Earthrise. Foto von William Anders, 1968',url:'https://www.nasa.gov/mission/apollo-8/'},
+  {id:'chorus',title:'NASA und University of Iowa · Chorus, Messdaten der Van-Allen-Sonden',url:'https://www.nasa.gov/missions/mms/nasa-listens-in-as-electrons-whistle-while-they-work/'},
+  {id:'spatzen',title:'Christian Morgenstern · Die drei Spatzen, in Klein Irmchen, 1921',url:'https://de.wikisource.org/wiki/Die_drei_Spatzen'}
+);

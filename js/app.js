@@ -11,48 +11,34 @@
     const count = RL.saved.items.length;
     get('saved-count').textContent = count ? ' · '+count : '';
   }
+  get('trophy').innerHTML=RL.icon('trophy');
   function navigation(current) {
-    get('topics').innerHTML = topics.map(topic =>
-      '<a href="#'+topic.id+'"'+(current===topic.id?' aria-current="true"':'')+'>'+topic.label+'</a>'
-    ).join('');
-    get('current-topic').textContent = topics.find(topic=>topic.id===current)?.label || '';
+    document.querySelectorAll('.major a').forEach(link=>{
+      if (link.hash==='#'+current) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+    RL.progress.update();
   }
   function entryLink(topic, entry) {
     return '#'+topic.id+'/'+entry.id;
   }
   function topicRows(topic) {
     return '<ul class="topic-rows">'+topic.entries.map(entry=>
-      '<li><a href="'+entryLink(topic,entry)+'"><span><strong>'+entry.title+'</strong><span>'+entry.description+'</span></span><small>'+entry.kind+'</small><span aria-hidden="true">→</span></a></li>'
+      '<li><a href="'+entryLink(topic,entry)+'"><span><strong>'+entry.title+'</strong><span>'+entry.description+'</span></span><small>'+(RL.progress.has(topic.id+'/'+entry.id)?'✓ Erledigt':entry.kind)+'</small><span aria-hidden="true">→</span></a></li>'
     ).join('')+'</ul>';
-  }
-  function topicDirectory() {
-    return '<ul class="topic-rows directory">'+topics.map(topic=>
-      '<li><a href="#'+topic.id+'"><span><strong>'+topic.label+'</strong><span>'+topic.description+'</span></span><small>'+topic.entries.length+' Aufgaben</small><span aria-hidden="true">→</span></a></li>'
-    ).join('')+'</ul>';
-  }
-  function home() {
-    return `<div class="home"><div class="front">
-      <section class="front-copy"><h1>${siteName}</h1><p>Probier aus, wie KI Bilder und Musik erzeugt, wie Roboter auf ihre Umgebung reagieren und was sich durch digitale Technik im Alltag verändert.</p><a class="button" href="#themen">Thema auswählen</a></section>
-      <figure class="contact-sheet"><div class="contact-meta"><strong>Gleicher Text, zwei Bilder</strong><span>Grüner Baum, rotes Geschenk</span></div><div class="image-pair"><canvas id="cover-a" role="img" aria-label="Erster Entwurf eines Weihnachtsbildes"></canvas><canvas id="cover-b" role="img" aria-label="Zweiter Entwurf mit anders platziertem Baum"></canvas></div><figcaption><a href="#bilder/bildpaar">Den Unterschied ausprobieren <span aria-hidden="true">→</span></a></figcaption></figure>
-    </div><section class="home-index"><h2>Was möchtest du ausprobieren?</h2>${topicDirectory()}</section></div>`;
   }
   function allTopics() {
-    return '<div class="plain-page"><h1>Alle Themen</h1>'+topicDirectory()+'</div>';
+    return '<div class="hub"><h1>Alle Themen</h1>'+RL.hub.directory()+'</div>';
   }
-  function drawCover() {
-    const model = RL.imageModel;
-    const a = model.sample(24,0,4).at(-1);
-    let b = model.sample(25,0,4).at(-1);
-    for(let i=26;model.difference(a,b,[]).changed<150&&i<35;i++) b=model.sample(i,0,4).at(-1);
-    model.draw(get('cover-a'),a);
-    model.draw(get('cover-b'),b);
+  function experiments() {
+    return '<div class="hub"><h1>Experimente</h1>'+RL.hub.cards()+'<a class="challenge-link" href="#start">'+RL.icon('bolt')+' Echt oder KI? · Zum Einstiegsquiz</a></div>';
   }
   function stepLink(item, direction, unit, compact = false) {
     const arrow = direction === 'prev' ? '←' : '→';
-    const caption = direction === 'prev' ? 'Zurück' : 'Weiter';
+    const caption = compact ? (direction === 'prev' ? 'Vorige Aufgabe' : 'Nächste Aufgabe') : (direction === 'prev' ? 'Zurück' : 'Weiter');
     if (!item) return '<span class="step-empty" aria-hidden="true"></span>';
     return '<a class="step-link '+direction+'" rel="'+direction+'" href="'+item.href+'"><span aria-hidden="true" class="step-arrow">'+arrow+'</span><span class="step-text">'+
-      (compact ? '<span aria-hidden="true">'+caption+'</span><span class="sr-only">'+caption+' zur '+unit+': '+item.title+'</span>'
+      (compact ? '<span aria-hidden="true">'+caption+'</span><span class="sr-only">'+caption+' · '+item.title+'</span>'
         : '<small>'+caption+'</small><strong>'+item.title+'</strong>')+'</span></a>';
   }
   function stepNavigation(previous, next, unit, compact = false) {
@@ -66,13 +52,12 @@
     return entry ? {href:entryLink(entry.topic,entry),title:entry.title} : null;
   }
   function chapter(topic) {
-    const start = topic.entries.find(entry=>entry.id===topic.start);
-    const open = topic.startLabel || {bilder:'Bildvergleich öffnen',bearbeiten:'Bild bearbeiten',ton:'Melodie öffnen',fakten:'Quellenakte öffnen',online:'Probekauf starten',auftraege:'Fall öffnen'}[topic.id] || 'Aufgabe öffnen';
     const position = topics.indexOf(topic);
     const before = topicDestination(topics[position-1]);
     const after = topicDestination(topics[position+1]);
-    return '<header class="chapter '+topic.id+'"><p class="crumb"><a href="#themen">Alle Themen</a> / '+topic.label+'</p><h1>'+topic.title+'</h1><p>'+topic.description+'</p><a class="button" href="'+entryLink(topic,start)+'">'+open+'</a></header><section class="chapter-list"><h2>In diesem Thema</h2>'+topicRows(topic)+'</section>'+
-      stepNavigation(before || {href:'#themen',title:'Alle Themen'},after || {href:'#themen',title:'Alle Themen'},'Thema');
+    return '<article class="hub chapter-page"><p class="crumb"><a href="#themen">Alle Themen</a> / '+topic.label+'</p><h1>'+topic.title+'</h1>'+
+      RL.hub.chapterIntro(topic)+'<section class="chapter-list"><div class="section-title"><h2>Deine Aufgaben</h2><span>'+RL.progress.topicCount(topic)+' von '+topic.entries.length+' erledigt</span></div>'+topicRows(topic)+'</section>'+
+      stepNavigation(before || {href:'#themen',title:'Alle Themen'},after || {href:'#themen',title:'Alle Themen'},'Thema')+'</article>';
   }
   function sourceLinks(ids) {
     return ids.map(id=>RL.sources.find(s=>s.id===id)).filter(Boolean).map(s=>'<li><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">'+s.title+'</a></li>').join('');
@@ -88,13 +73,11 @@
     const explanation = RL.explanations[entry.id];
     return '<article class="task-page '+topic.id+'"><header class="task-head"><div class="task-toolbar"><p class="crumb"><a href="#themen">Alle Themen</a> / <a href="#'+topic.id+'">'+topic.label+'</a></p>'+
       stepNavigation(previous,next,'Aufgabe',true)+'</div><h1>'+entry.title+'</h1><p>'+entry.description+'</p>'+
-      '<nav class="task-sections" aria-label="Auf dieser Seite"><button type="button" class="depth-jump" data-page-jump="aufgabe">Aufgabe</button>'+
-      (RL.depth.pages[entry.id]?'<button type="button" class="depth-jump" data-page-jump="vertiefung">Vertiefung und weitere Übungen</button>':'')+
-      (RL.workshop.has(entry.id)?'<button type="button" class="depth-jump" data-page-jump="werkstatt">Praxisfall mit Unterlagen</button>':'')+'</nav></header>'+
-      '<div class="task-body" id="aufgabe" tabindex="-1">'+RL.mainPractice.plan(entry)+component.render(entry)+RL.mainPractice.review(entry)+'</div>'+
+      '<nav class="task-sections" aria-label="Lernschritte"></nav></header>'+
+      '<div class="task-body" id="aufgabe" tabindex="-1">'+component.render(entry)+RL.mainPractice.plan(entry)+RL.mainPractice.review(entry)+'</div>'+
       (explanation ? '<aside class="concept-note"><h2>'+explanation[0]+'</h2><p>'+explanation[1]+'</p></aside>' : '')+
-      RL.depth.render(entry)+
-      RL.workshop.render(entry)+
+      RL.depth.render(entry)+RL.workshop.render(entry)+
+      '<div class="lesson-nav"></div>'+
       (entry.sources?.length?'<details class="task-sources"><summary>Quellen zu dieser Seite</summary><ul>'+sourceLinks(entry.sources)+'</ul></details>':'')+
       stepNavigation(previous || {href:'#'+topic.id,title:topic.label},next || {href:'#themen',title:'Alle Themen'},'Aufgabe')+
       '<nav class="topic-jumps" aria-label="Thema wechseln">'+
@@ -108,17 +91,33 @@
       (RL.saved.available?'':'<p>Speichern ist in diesem Browser gerade gesperrt. Lade den Werkzeugkasten herunter, bevor du die Seite schließt.</p>')+'</div>';
   }
   function glossary() {
-    return '<div class="plain-page"><h1>Begriffe nachschlagen</h1><dl class="glossary">'+RL.glossary.map(([name,definition])=>'<div><dt>'+name+'</dt><dd>'+definition+'</dd></div>').join('')+'</dl></div>';
+    const examples={Prompt:'bildstudio',Seed:'bilder/bildpaar',Diffusion:'bilder/rauschen',Rauschen:'bilder/rauschen',Maske:'bearbeiten/maske',Inpainting:'bearbeiten/maske',Token:'wortspiel',Feed:'feed',Filterblase:'feed',Tonspur:'musikstudio',BPM:'musikstudio',Trainingsdaten:'ki/lernen',Klassifikation:'ki/alltag',Sensor:'technik/sensor',Aktor:'technik/bauteile',Berechtigung:'arbeit/rechte',Halluzination:'fakten/chat','Dark Pattern':'online/kasse',Voreinstellung:'online/zustimmung'};
+    return '<div class="plain-page glossary-page"><h1>Begriffe nachschlagen</h1><label class="find-term">'+RL.icon('search')+'<input type="search" id="term" placeholder="Wort suchen" aria-label="Begriffe und Erklärungen durchsuchen"></label><p role="status" id="term-status"></p><dl class="glossary">'+[...RL.glossary].sort(([a],[b])=>a.localeCompare(b,'de')).map(([name,definition])=>'<div><dt>'+name+'</dt><dd>'+definition+(examples[name]?'<a href="#'+examples[name]+'" aria-label="Beispiel für '+name+'">Zum Beispiel '+RL.icon('right')+'</a>':'')+'</dd></div>').join('')+'</dl></div>';
+  }
+  function bindGlossary(){
+    const terms=[...main.querySelectorAll('.glossary>div')];
+    const search=get('term'),result=get('term-status');
+    search.oninput=()=>{
+      const query=search.value.toLocaleLowerCase('de').trim();
+      let found=0;
+      terms.forEach(term=>{
+        term.hidden=!term.textContent.toLocaleLowerCase('de').includes(query);
+        if(!term.hidden)found++;
+      });
+      result.textContent=found?found+(found===1?' Begriff':' Begriffe'):'Kein Treffer. Probiere einen kürzeren Suchbegriff.';
+    };
+    search.oninput();
   }
   function sources() {
     const groups = [
+      ['Experimente und Mediennachweise',['tokens','recs','earthrise','chorus','spatzen']],
       ['KI verstehen und nutzen',['oecd','dartmouth','training','bias','classification-metrics','bsi']],
       ['Technik, Robotik und Berufe',['ifr','mechatronik','automation','bibb','iab']],
       ['Bilder und Musik',['ddpm','ldm','ddim','seed','edit','img','music']],
       ['Quellenprüfung und manipulative Gestaltung',['blm','hall','vz','types','edpb']]
     ];
-    return '<div class="plain-page"><h1>Quellen</h1><p>Die Dokumente und Anbieter in den Übungen sind erfunden. Hier kannst du die fachlichen Grundlagen nachlesen.</p>'+groups.map(([title,ids])=>'<section><h2>'+title+'</h2><ul class="source-list">'+sourceLinks(ids)+'</ul></section>').join('')+
-      '<section><h2>Lokal gespeicherte Notizen</h2><p>Gemerkte Prüfschritte bleiben in deinem Browser. Beim Öffnen externer Quellen wechselst du auf die Website des jeweiligen Anbieters.</p></section></div>';
+    return '<div class="plain-page"><h1>Quellen</h1><p>Die Fälle und Belege in den Übungsaufgaben sind erfunden. Hier findest du Fachtexte und die Originalquellen zum Einstiegsquiz.</p>'+groups.map(([title,ids])=>'<section><h2>'+title+'</h2><ul class="source-list">'+sourceLinks(ids)+'</ul></section>').join('')+
+      '<section><h2>Deine Daten</h2><p>Aufgabenstand, Abzeichen und gemerkte Prüfschritte bleiben in deinem Browser. Beim Öffnen externer Quellen wechselst du auf die Website des jeweiligen Anbieters.</p></section></div>';
   }
   function bindSaved(route) {
     main.querySelectorAll('[data-note-title]').forEach(button=>{
@@ -142,13 +141,15 @@
   }
   function render(focus=false) {
     dispose();dispose=()=>{};
+    get('reward').hidden=true;
     const raw = location.hash.slice(1) || 'start';
     const route = aliases[raw] || raw;
     const [group,sub] = route.split('/');
     const topic = topics.find(item=>item.id===group);
     const entry = entries.find(item=>item.id===sub&&item.topic.id===group);
     const component = entry && (RL.media[entry.component] || RL.practice[entry.component]);
-    const pages = {themen:allTopics,werkzeugkasten:pocket,begriffe:glossary,quellen:sources};
+    const lab = RL.labs.find(l=>l.id===group);
+    const pages = {themen:allTopics,experimente:experiments,fortschritt:RL.hub.badges,werkzeugkasten:pocket,begriffe:glossary,quellen:sources};
     let label = siteName;
     if(component) {
       main.innerHTML=taskPage(entry,component);
@@ -156,19 +157,26 @@
       RL.mainPractice.bind(entry);
       RL.depth.bind(entry);
       RL.workshop.bind(entry);
+      RL.steps(entry);
       label=entry.title;
     } else if(topic) {
       main.innerHTML=chapter(topic);
+      RL.hub.bindChapter(topic);
       label=topic.label;
-    } else if(pages[group]) {
+    } else if(lab) {
+      main.innerHTML=RL.labPage(lab);
+      dispose=RL.experiments[group](get('lab'))||(()=>{});
+      label=lab.title;
+    } else if(Object.hasOwn(pages,group)) {
       main.innerHTML=pages[group]();
+      if(group==='begriffe')bindGlossary();
       label=main.querySelector('h1').textContent;
     } else {
-      main.innerHTML=home();
-      drawCover();
+      main.innerHTML=RL.hub.home();
+      dispose=RL.hub.quiz();
     }
     document.title = label===siteName ? siteName : label+' · '+siteName;
-    navigation(topic?.id);
+    navigation(topic?'themen':lab?'experimente':group);
     bindSaved(route);
     main.dataset.route = route;
     if(focus){window.scrollTo(0,0);main.focus({preventScroll:true});}

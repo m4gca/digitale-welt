@@ -22,7 +22,7 @@
   }
   RL.media = {
     imagePair: {
-      render: () => `<div class="prose"><p>Ein Bildgenerator muss viele Details ergänzen. Selbst wenn du beschreibst, was auf dem Motiv sein soll, bleibt oft offen, wo der Baum steht oder wie viele Schneeflocken zu sehen sind. Die Vorschau hält links eine Fassung fest.</p></div>
+      render: () => `<div class="prose"><p>Links siehst du die erste Fassung. Erzeuge rechts ein neues Bild. Ist der Baum noch an derselben Stelle?</p></div>
         <div class="instrument">${figures([['reference','Fester Vergleich','Vergleichsmotiv mit Baum und Geschenk'],['result','Neuer Versuch','Erzeugtes Motiv mit Baum und Geschenk']])}
           <div class="fields">${settings}</div>
           <p>Die <strong>Startzahl</strong>, auch <strong>Seed</strong> genannt, bestimmt das anfängliche Zufallsmuster. Der Text, den du eingibst, heißt <strong>Prompt</strong>.</p>
@@ -54,7 +54,7 @@
       }
     },
     diffusion: {
-      render: () => `<div class="prose"><p>Die Simulation beginnt mit einem Muster aus zufälligen Bildpunkten. Stell den Regler auf den Anfang, dann ungefähr in die Mitte. Ab wann erkennst du eine Form?</p></div>
+      render: () => `<div class="prose"><p>Zieh den Regler langsam vom bunten Rauschen nach rechts. Ab wann erkennst du eine Form?</p></div>
       <div class="instrument dark">
         <div class="diffusion-layout"><div class="image-pair">
           <figure><canvas id="frame" role="img" aria-label="Berechneter Zustand zwischen Rauschen und Motiv"></canvas><figcaption id="frame-caption">Bildzustand</figcaption></figure>
@@ -108,7 +108,7 @@
       }
     },
     mask: {
-      render: () => `<div class="prose"><p>Das rote Geschenk soll blau werden. Seine Umgebung soll gleich bleiben. Eine <strong>Maske</strong> ist eine Markierung im Bild. Sie gibt vor, an welchen Stellen Änderungen möglich sind. Das Raster lässt sich auch mit den Pfeiltasten bedienen. Wird die markierte Stelle mit Bild-KI neu gefüllt, heißt das <strong>Inpainting</strong>.</p></div>
+      render: () => `<div class="prose"><p>Markiere das rote Geschenk mit der Maus oder den Pfeiltasten und der Leertaste. Färbe es blau, ohne den Baum zu verändern.</p></div>
         <div class="instrument">
           <div class="editing-pair">
             <figure><div class="mask-picture"><canvas id="original" role="img" aria-label="Original mit rotem Geschenk unten rechts"></canvas><div id="mask-cells" class="mask-cells" role="group" aria-label="Maske für die Bildbearbeitung">${Array.from({length:96},(_,i)=>'<button type="button" aria-pressed="false" aria-label="Feld '+(Math.floor(i/12)+1)+', '+(i%12+1)+'" data-cell="'+i+'"></button>').join('')}</div></div><figcaption>Original · wähle Felder über dem Geschenk</figcaption></figure>
@@ -118,7 +118,7 @@
           <div class="fields"><label>Bearbeitung<select id="edit-mode"><option value="mask">Nur markierten Bereich ändern</option><option value="global">Gesamtes Bild als Vorlage nutzen</option><option value="new">Neues Bild nur aus Text erzeugen</option></select></label></div>
           <details><summary>Stärke und Startzahl ändern</summary><div class="fields"><label>Stärke <output id="strength-out">90 %</output><input id="strength" type="range" min="0" max="100" step="5" value="90"></label><label>Startzahl<input id="seed" type="number" min="0" max="999999" value="91"></label></div><p>Die Stärke bestimmt bei den bildbasierten Verfahren, wie stark die Vorlage gestört wird. Bei 0 % bleibt die Vorlage gleich.</p></details>
           ${buttons([['apply','Bearbeitung anwenden'],['original-again','Original wiederherstellen']])}${status()}
-        </div><section class="prose"><h2>Welche Methode würdest du liefern?</h2><p>Erzeuge ein neues Bild, probiere danach das gesamte Bild als Vorlage und grenze zum Schluss das Geschenk mit der Maske ein. Vergleiche Baumschmuck, Geschenkband und Hintergrund. Decke anschließend nur einen Teil des Geschenks ab und prüfe die Schnittkante.</p><details><summary>Wo die Simulation vereinfacht</summary><p>Hier werden die neu berechneten Pixel in das Original kopiert. Außerhalb der Maske bleiben die Pixel exakt gleich. Bei anderen Programmen hängt das vom Werkzeug ab. Prüfe nach dem Speichern zusätzlich die tatsächlich exportierte Datei.</p></details></section>
+        </div><section class="prose"><h2>Wie bleibt der Baum gleich?</h2><p>Die Markierung heißt <strong>Maske</strong>. Sie zeigt, wo sich das Bild ändern darf. Wenn die KI diesen Teil passend zur Umgebung neu füllt, heißt das <strong>Inpainting</strong>.</p><p>Erzeuge ein neues Bild, probiere danach das gesamte Bild als Vorlage und grenze zum Schluss das Geschenk mit der Maske ein. Vergleiche Baumschmuck, Geschenkband und Hintergrund. Decke anschließend nur einen Teil des Geschenks ab und prüfe die Schnittkante.</p><details><summary>Wo die Simulation vereinfacht</summary><p>Hier werden die neu berechneten Pixel in das Original kopiert. Außerhalb der Maske bleiben die Pixel exakt gleich. Bei anderen Programmen hängt das vom Werkzeug ab. Prüfe nach dem Speichern zusätzlich die tatsächlich exportierte Datei.</p></details></section>
         ${saveButton('Bilddetails schützen','Original als eigene Datei sichern. Nur den gewünschten Bereich markieren. Kanten und geschützte Teile im Export gegen das Original prüfen.')}`,
       bind: () => {
         const original = img.scene(3,0);
@@ -231,7 +231,7 @@
     }
   };
   RL.media.blind = {
-    render: () => `<div class="prose"><p>Beide Varianten verwenden dieselbe Startzahl. Eine gibt häufigen Übergängen mehr Gewicht. Höre beide an oder vergleiche die Folgen. Welche hat mehr direkte Wiederholungen? Welcher Schluss gefällt dir für einen kurzen Clip?</p></div>
+    render: () => `<div class="prose"><p>Beide Varianten starten mit derselben Zahl. Hör genau hin. Wo wiederholt sich derselbe Ton häufiger?</p></div>
     <div class="instrument sound"><div id="blind-samples"></div>
       ${buttons([['reveal','Einstellungen aufdecken'],['next-pair','Nächstes Paar'],['stop','Ton stoppen']])}
       <p class="feedback" id="blind-result" role="status"></p>
@@ -280,7 +280,7 @@
     {label:'C', notes:[0,2,4,7,4,2,0,0,null,null,null,null,null,null,null,null], pace:.24, tone:'sine'}
   ];
   RL.media.audioBrief = {
-    render: () => `<div class="prose"><p>Du brauchst eine erkennbare Eröffnung, Musik unter einer Ansage und einen kurzen Abschluss. Höre die drei Entwürfe. A lädt mit schneller, wiederholter Figur ein. B lässt Lücken. C schließt hörbar ab. Entscheide, wo sie in den Clip passen.</p></div>
+    render: () => `<div class="prose"><p>Hör dir alle drei Entwürfe an. Welcher passt zum Start, welcher lässt Platz für eine Ansage und welcher klingt nach einem Schluss?</p></div>
     <div class="instrument sound">${tracks.map((t,i)=>'<div class="sound-strip"><button data-track="'+i+'">Entwurf '+t.label+' hören</button>'+notesView(t.notes)+'</div>').join('')}
     <div class="fields">${['Eröffnung ohne Sprache','Musik unter der Ansage','Schluss mit einer klaren Landung'].map((role,i)=>'<label>'+role+'<select id="trackrole'+i+'"><option value="">Entwurf wählen</option><option>A</option><option>B</option><option>C</option></select></label>').join('')}</div>
     ${buttons([['review-tracks','Zuordnung prüfen'],['stop','Ton stoppen']])}<p id="track-feedback" class="feedback" role="status"></p>${status()}</div>

@@ -7,7 +7,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const browser = await chromium.launch();
   try {
     const site = process.env.TEST_URL || pathToFileURL(path.resolve(__dirname,'../index.html')).href;
-    const context = await browser.newContext({viewport:{width:1360,height:940}});
+    const context = await browser.newContext({viewport:{width:1360,height:940},reducedMotion:'reduce'});
     const page = await context.newPage();
     page.setDefaultTimeout(7500);
     const errors = [];
@@ -22,6 +22,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       await page.waitForFunction(expected=>document.querySelector('main').dataset.route===expected,route);
     };
     const byId = id=>page.locator('#'+id);
+    const step = name=>page.locator('.task-sections [data-page-jump="'+name+'"]').click();
     const click = id=>byId(id).click();
     const text = id=>byId(id).textContent();
     const choose = (id,val)=>byId(id).selectOption(String(val));
@@ -31,6 +32,12 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const sections=await page.evaluate(()=>RL.topics.map(topic=>[topic.id,topic.entries.map(entry=>entry.id)]));
     assert.equal(sections.length,10);
     assert.equal(sections.flatMap(([,ids])=>ids).length,47);
+    if(process.env.ONLY_EXPERIMENTS){
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await require('./experiments.cjs')({page,go,step,click,text,byId,sections});
+      assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+      return;
+    }
     const depth = await page.evaluate(()=>RL.depth.pages);
     assert.deepEqual(Object.keys(depth).sort(),sections.flatMap(([,ids])=>ids).sort());
     assert(Object.values(depth).every(item=>item.activities.length===2 && item.explanation && item.example));
@@ -42,15 +49,28 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.deepEqual(checkpoints.sort(),Object.keys(depth).sort());
     for (const [,ids] of sections) assert.equal(ids.filter(id=>Object.hasOwn(workshops,id)).length,1);
     assert(Object.values(workshops).every(item=>item.documents.length>=3 && item.questions.length===3 && item.solution));
-    const routes=['start',...sections.flatMap(([group,ids])=>[group,...ids.map(id=>group+'/'+id)]),'themen','werkzeugkasten','begriffe','quellen'];
+    const routes=['start','experimente','bildstudio','musikstudio','wortspiel','feed','fortschritt',...sections.flatMap(([group,ids])=>[group,...ids.map(id=>group+'/'+id)]),'themen','werkzeugkasten','begriffe','quellen'];
     await shot('digitale-welt-start');
     const sizes = [[1920,1080],[1600,686],[1280,720],[1024,768],[820,1180],[390,844],[844,390],[320,740]];
     for(const [width,height] of sizes){
       await page.setViewportSize({width,height});
       for(const route of routes){
         await go(route);
-        const info=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.querySelector('main').innerText,document.querySelectorAll('.depth-activity').length,document.querySelectorAll('.counter-case').length,!!document.querySelector('#werkstatt'),document.querySelectorAll('#aufgabe .task-method li').length,document.querySelectorAll('#aufgabe .task-review').length]);
+        const info=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.querySelector('main').innerText,document.querySelectorAll('.depth-activity').length,document.querySelectorAll('.counter-case').length,!!document.querySelector('#werkstatt'),document.querySelectorAll('#aufgabe .howto li').length,document.querySelectorAll('#aufgabe .task-review').length]);
         if(route.includes('/')) {
+          const broken=await page.evaluate(()=>{
+            const tabs=[...document.querySelectorAll('.task-sections button')];
+            if(tabs.length!==(document.getElementById('werkstatt')?8:6))return ['Schritte fehlen'];
+            const failures=[];
+            for(const tab of tabs) {
+              tab.click();
+              const area=document.querySelector('.task-page');
+              const visible=[...area.children].filter(n=>!n.matches('header,nav,details,.lesson-nav')&&n.getBoundingClientRect().height>0);
+              if(!visible.length||document.documentElement.scrollWidth>innerWidth+1)failures.push([tab.dataset.pageJump,document.documentElement.scrollWidth,visible.length]);
+            }
+            return failures;
+          });
+          assert.deepEqual(broken,[],route+' @ '+width+'px '+JSON.stringify(broken));
           assert.equal(info[3],2,route+' benötigt zwei sichtbare Vertiefungsaufgaben');
           assert.equal(info[4],1,route+' benötigt eine Gegenprobe');
           assert.equal(info[5],Object.hasOwn(workshops,route.split('/')[1]),route);
@@ -61,12 +81,14 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
         assert(!/\b(?:45 Min|9:50|Tagesplan|Selbsteinschätzung|Unterrichtsblock|Zielgruppe|Puffer|Rauschlabor)\b/i.test(info[2]),route);
       }
     }
+    console.log('PASS: Layout aller Seiten und Schritte.');
     const review=page.locator('#aufgabe-auswertung');
     const checkMain=()=>review.locator('[data-depth-action="check"]').click();
     const resultMain=()=>review.locator('[data-depth-result]').innerText();
     await page.setViewportSize({width:820,height:1180});
     for (const [group,ids] of sections) for (const id of ids) {
       await go(group+'/'+id);
+      await step('auswertung');
       const task=mainTasks[id].review;
       if (task.type==='reflect') {
         await review.locator('summary').click();
@@ -86,6 +108,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       const success={choose:/^Das passt/,match:new RegExp('^'+task.rows?.length+' von '+task.rows?.length),numbers:new RegExp('^'+task.fields?.length+' von '+task.fields?.length),mark:/^Passend markiert/,order:/^Der Ablauf passt/};
       assert.match(await resultMain(),success[task.type],id);
     }
+    console.log('PASS: Auswertungen aller Hauptaufgaben.');
     await page.setViewportSize({width:390,height:850});
     await go('start'); await shot('digitale-welt-mobil');
     await go('bearbeiten/maske'); await shot('digitale-welt-maske-mobil');
@@ -109,6 +132,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert(await page.evaluate(()=>document.getElementById('reference').toDataURL()===document.getElementById('result').toDataURL()));
     await choose('description',2);await click('run');assert.match(await text('activity-status'),/unterscheiden/);
     await click('pin');assert.match(await text('activity-status'),/festgehalten/);
+    if(!await page.locator('.save').isVisible())await step('wissen');
     await page.locator('.save').click();
     await go('werkzeugkasten');assert.match(await page.locator('main').innerText(),/Bildvariante nachstellen/);
     await page.reload();assert.match(await page.locator('main').innerText(),/Bildvariante nachstellen/);
@@ -215,6 +239,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await choose('role-preview',1);assert.match(await text('permission-preview'),/gesperrt/);
     await click('permission-check');assert.match(await text('activity-status'),/Rechte passen/);
     await go('arbeit/berufe');await choose('job-right',2);assert.match(await text('jobs-table'),/Digitalisierungsmanagement/);
+    console.log('PASS: Werkzeuge und Fallbeispiele.');
     const activity = index=>page.locator('[data-depth-activity="'+index+'"]');
     const checkDepth = index=>activity(index).locator('[data-depth-action="check"]').click();
     const depthResult = index=>activity(index).locator('[data-depth-result]').innerText();
@@ -222,6 +247,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('.task-sections [data-page-jump="vertiefung"]').click();
     assert.equal(await page.evaluate(()=>document.activeElement.id),'vertiefung');
     assert.match(page.url(),/#ki\/fehlerquote$/);
+    await step('uebungen');
     await activity(0).locator('input').nth(0).fill('60');
     await activity(0).locator('input').nth(1).fill('153');
     await checkDepth(0);assert.match(await depthResult(0),/2 von 2/);
@@ -236,6 +262,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     if(process.env.QA_DIR)await page.locator('#vertiefung').screenshot({path:process.env.QA_DIR+'/vertiefung-fehlerquote.png',animations:'disabled'});
     await page.locator('.task-sections [data-page-jump="werkstatt"]').click();
     assert.equal(await page.evaluate(()=>document.activeElement.id),'werkstatt');
+    await step('entscheidung');
     await page.locator('[data-workshop-check]').click();
     assert.match(await page.locator('[data-workshop-summary]').innerText(),/3 noch offen/);
     for(const [i,value] of [1,2,0].entries()) await page.locator(`[name="workshop-fehlerquote-${i}"][value="${value}"]`).check();
@@ -245,43 +272,48 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.match(await page.locator('.workshop-conclusion details[open]').innerText(),/sieben intakte Dosen/);
     for (const route of ['ki/fehlerquote','bilder/prompt','technik/roboter']) {
       await go(route);
-      const image=page.locator('.workshop-photo img');
+      await step('werkstatt');
+      const image=page.locator('#werkstatt > .workshop-material .workshop-photo img');
       await image.scrollIntoViewIfNeeded();
       await page.waitForFunction(()=>document.querySelector('.workshop-photo img')?.naturalWidth>0);
     }
     await page.setViewportSize({width:390,height:844});
-    const records=page.locator('.workshop-records');
+    const records=page.locator('#werkstatt > .workshop-material .workshop-records');
     assert(await records.isVisible());
     assert.match(await records.innerText(),/Beobachtung\s+Kiste berührt/);
-    assert.equal(await page.locator('.workshop-table').isVisible(),false);
+    assert.equal(await page.locator('#werkstatt > .workshop-material .workshop-table').isVisible(),false);
     await go('bilder/prompt');
-    await page.getByText('Zwei Ausschnitte vergleichen',{exact:true}).click();
+    await step('werkstatt');
+    await page.locator('#werkstatt > .workshop-material').getByText('Zwei Ausschnitte vergleichen',{exact:true}).click();
     const crop=page.locator('.workshop-crop img').first();
     const size=await crop.boundingBox();
     assert(Math.abs(size.width/size.height-9/16)<0.02,'Der Bildvergleich muss beide Ausschnitte im Hochformat zeigen');
     await page.setViewportSize({width:1360,height:940});
-    await go('ki/lernen');
+    await go('ki/lernen'); await step('uebungen');
     await activity(0).getByText('Beobachtung abgleichen',{exact:true}).click();
     assert.equal(await activity(0).locator('details').getAttribute('open'),'');
     await activity(0).locator('[data-page-jump="aufgabe"]').click();
     assert.equal(await page.evaluate(()=>document.activeElement.id),'aufgabe');
+    await step('uebungen');
     await checkDepth(1);assert.match(await depthResult(1),/Wähle zuerst/);
     await activity(1).getByRole('radio').nth(1).check();
     await checkDepth(1);assert.match(await depthResult(1),/^Das passt/);
-    await go('bilder/bildpaar');
+    await go('bilder/bildpaar'); await step('uebungen');
     for(const i of [0,1,2]) await activity(1).locator('[data-depth-mark]').nth(i).click();
     await checkDepth(1);assert.match(await depthResult(1),/^Passend markiert/);
-    await go('ki/alltag');
+    await go('ki/alltag'); await step('uebungen');
     for(const i of [0,1,2]) await activity(0).locator('select').nth(i).selectOption(String(i));
     await checkDepth(0);assert.match(await depthResult(0),/3 von 3/);
     await activity(1).getByText('Beispielantwort ansehen',{exact:true}).click();
     assert.equal(await activity(1).locator('details').getAttribute('open'),'');
-    await go('bilder/rauschen');
+    await go('bilder/rauschen'); await step('uebungen');
     for(const step of [0,1,2,3]){
       const moves=activity(0).locator('[data-depth-step="'+step+'"][data-depth-move="-1"]');
       while(await moves.isEnabled() && await activity(0).locator('.depth-order li').nth(step).locator('[data-depth-step="'+step+'"]').count()===0) await moves.click();
     }
     await checkDepth(0);assert.match(await depthResult(0),/^Der Ablauf passt/);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await require('./experiments.cjs')({page,go,step,click,text,byId,sections});
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
     const fallback=await context.newPage();
     await fallback.goto(site+'#editing');
