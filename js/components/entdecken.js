@@ -97,9 +97,9 @@
   }
   function chapterIntro(topic) {
     const [image,,prompt,options]=RL.chapters[topic.id];
-    const lab=RL.labs.find(l=>l.topic===topic.id);
+    const labs=RL.labs.filter(l=>l.topic===topic.id);
     return `<section class="mini-case tint-${RL.topics.indexOf(topic)%5}"><span class="tile-icon">${icon(image)}</span><div><h2>${prompt}</h2><div class="actions">${options.map((choice,i)=>`<button class="secondary" data-chapter-answer="${i}">${choice}</button>`).join('')}</div><p class="feedback" role="status" id="mini-answer"></p></div></section>
-      ${lab?`<a class="lab-link" href="#${lab.id}">${icon(lab.icon)} ${lab.title} öffnen ${icon('right')}</a>`:''}`;
+      ${labs.map(lab=>`<a class="lab-link" href="#${lab.id}">${icon(lab.icon)} ${lab.title} öffnen ${icon('right')}</a>`).join('')}`;
   }
   function bindChapter(topic) {
     const [,,,,correct,why]=RL.chapters[topic.id];

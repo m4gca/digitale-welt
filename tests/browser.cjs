@@ -32,6 +32,10 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const sections=await page.evaluate(()=>RL.topics.map(topic=>[topic.id,topic.entries.map(entry=>entry.id)]));
     assert.equal(sections.length,10);
     assert.equal(sections.flatMap(([,ids])=>ids).length,47);
+    if(process.env.ONLY_NEW){
+      await require('./ausbau.cjs')({page,go,click,sections});
+      assert.deepEqual(errors,[]);assert.deepEqual(external,[]);return;
+    }
     if(process.env.ONLY_EXPERIMENTS){
       await page.emulateMedia({reducedMotion:'no-preference'});
       await require('./experiments.cjs')({page,go,step,click,text,byId,sections});
@@ -49,7 +53,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.deepEqual(checkpoints.sort(),Object.keys(depth).sort());
     for (const [,ids] of sections) assert.equal(ids.filter(id=>Object.hasOwn(workshops,id)).length,1);
     assert(Object.values(workshops).every(item=>item.documents.length>=3 && item.questions.length===3 && item.solution));
-    const routes=['start','experimente','bildstudio','musikstudio','wortspiel','feed','fortschritt',...sections.flatMap(([group,ids])=>[group,...ids.map(id=>group+'/'+id)]),'themen','werkzeugkasten','begriffe','quellen'];
+    const routes=['start','experimente','bildstudio','musikstudio','wortspiel','feed','fortschritt','stimmen','quellencheck','lerncoach','ranking',...sections.flatMap(([group,ids])=>[group,...ids.map(id=>group+'/'+id)]),'themen','werkzeugkasten','begriffe','quellen'];
     await shot('digitale-welt-start');
     const sizes = [[1920,1080],[1600,686],[1280,720],[1024,768],[820,1180],[390,844],[844,390],[320,740]];
     for(const [width,height] of sizes){
@@ -58,6 +62,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
         await go(route);
         const info=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.querySelector('main').innerText,document.querySelectorAll('.depth-activity').length,document.querySelectorAll('.counter-case').length,!!document.querySelector('#werkstatt'),document.querySelectorAll('#aufgabe .howto li').length,document.querySelectorAll('#aufgabe .task-review').length]);
         if(route.includes('/')) {
+          assert(await page.locator('.mini-preview').isVisible(),route);
           const broken=await page.evaluate(()=>{
             const tabs=[...document.querySelectorAll('.task-sections button')];
             if(tabs.length!==(document.getElementById('werkstatt')?8:6))return ['Schritte fehlen'];
@@ -314,6 +319,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await checkDepth(0);assert.match(await depthResult(0),/^Der Ablauf passt/);
     await page.emulateMedia({reducedMotion:'no-preference'});
     await require('./experiments.cjs')({page,go,step,click,text,byId,sections});
+    await require('./ausbau.cjs')({page,go,click,sections});
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
     const fallback=await context.newPage();
     await fallback.goto(site+'#editing');

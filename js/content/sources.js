@@ -14,6 +14,8 @@ RL.sources=[
 ];
 RL.sourceLinks=ids=>ids.map(id=>{const s=RL.sources.find(s=>s.id===id);return `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.title}</a>`;}).join(' · ');
 RL.sources.push(
+  {id:'deepfake',title:'Polizeiliche Kriminalprävention · Deepfake-Betrug erkennen',url:'https://www.polizei-beratung.de/themen-und-tipps/sicher-handeln/onlinebetrug-maschen/deepfake-betrug/'},
+  {id:'piper',title:'Piper · Synthetische Stimme für die Hörbeispiele, Datensatz Thorsten (CC0)',url:'https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD'},
   {id:'tokens',title:'Google · Wie ein Sprachmodell die nächste Einheit vorhersagt',url:'https://developers.google.com/machine-learning/crash-course/llm'},
   {id:'recs',title:'Google · Sortierung und Vielfalt in Empfehlungssystemen',url:'https://developers.google.com/machine-learning/recommendation/dnn/re-ranking'},
   {id:'earthrise',title:'NASA · Apollo 8, Earthrise. Foto von William Anders, 1968',url:'https://www.nasa.gov/mission/apollo-8/'},

@@ -5,7 +5,7 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
   await go('start');
   await page.evaluate(()=>document.fonts.ready);
   assert(await page.evaluate(()=>document.fonts.check('16px "DM Sans"')));
-  assert.equal(await page.locator('.lab-card').count(),4);
+  assert.equal(await page.locator('.lab-card').count(),8);
   assert.equal(await page.locator('.chapter-tile').count(),10);
   await page.locator('.enlarge').click();
   assert(await page.locator('dialog[open] img').isVisible());
@@ -34,8 +34,8 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
   await click('generate');
   await page.locator('.render-meter').waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('#image-status')?.textContent.includes('fertig'));
-  assert.equal(await byId('output').getAttribute('aria-label'),'Leuchtturm, Siebdruck, Abendrot');
-  for(let i=0;i<3;i++){
+  assert.equal(await byId('output').getAttribute('aria-label'),'Leuchtturm, Siebdruck, Abendrot, Panorama');
+  for(let i=0;i<4;i++){
     await page.locator('[data-detail="'+i+'"]').click();
     assert(await byId('focus-point').isVisible());
     assert((await text('effect')).length>30);
@@ -52,7 +52,7 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
     await changeSettings([i>>2,i>>1&1,i&1]);
     await click('generate');
     await page.waitForFunction(()=>document.querySelector('#image-status')?.textContent.includes('fertig'));
-    assert.equal(await page.locator('[data-detail]').count(),3);
+    assert.equal(await page.locator('[data-detail]').count(),4);
   }
   await page.setViewportSize({width:1280,height:800});
   await go('musikstudio');
@@ -60,7 +60,7 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
     await changeSettings([i>>2,i>>1&1,i&1]);
     await click('compose');
     await page.waitForFunction(()=>document.querySelector('#listen')?.textContent.includes('Pause'));
-    assert.match(await text('song-name'),i&1?/120 BPM/:/90 BPM/);
+    assert.match(await text('song-name'),i&1?/105 BPM/:/90 BPM/);
     await click('listen');
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -82,6 +82,7 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
     await page.locator('[data-word]').nth(best).click();
     assert.match(await page.locator('.wordgame .overline').innerText(),new RegExp((n+1)+' Treffer'));
     const counts=await page.locator('.distribution>div>b:last-child').allTextContents();
+    if(n===2)assert.deepEqual(counts,['5 %','40 %','55 %']);
     assert.equal(counts.reduce((sum,n)=>sum+parseInt(n),0),100);
     if(n!==3)await click('word-next');
   }
@@ -97,8 +98,8 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
   await go('fortschritt');await page.reload();
   await byId('main').locator('.award').first().waitFor();
   assert.equal(await page.locator('.award.earned').count(),5);
-  assert.equal(await page.locator('.award').count(),15);
-  assert.equal(await page.locator('[data-count]').innerText(),'5 von 52');
+  assert.equal(await page.locator('.award').count(),19);
+  assert.equal(await page.locator('[data-count]').innerText(),'5 von 56');
   for(const [group] of sections){
     await go(group);
     await page.locator('[data-chapter-answer]').first().click();
@@ -117,6 +118,6 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
     await go(sections[0][0]+'/'+id);await step('abschluss');await click('mark-done');
   }
   await go('fortschritt');assert.equal(await page.locator('.award.earned').count(),6);
-  assert.equal(await page.locator('[data-count]').innerText(),(5+sections[0][1].length)+' von 52');
+  assert.equal(await page.locator('[data-count]').innerText(),(5+sections[0][1].length)+' von 56');
   console.log('PASS: Quiz, 8 Bildvarianten, 8 Mixe, Tonspuren, Wortspiel, Feed, 10 Einstiege, Eingaben, Fortschritt und Abzeichen.');
 };

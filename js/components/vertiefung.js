@@ -33,6 +33,16 @@
       bind(root, activity, report) {
         const fields=[...root.querySelectorAll('select')];
         const notes=root.querySelectorAll('.depth-row-result');
+        fields.forEach((field,i)=>{
+          const [,correct,reason]=activity.rows[i];
+          notes[i].setAttribute('role','status');
+          field.onchange=()=>{
+            const right=field.value!==''&&Number(field.value)===correct;
+            notes[i].textContent=field.value===''?'':(right?'Passt. ':'Schau noch einmal hin. ')+reason;
+            field.parentElement.classList.toggle('is-right',right);
+            report('');
+          };
+        });
         root.querySelector('[data-depth-action="check"]').onclick=()=>{
           let hits=0;
           activity.rows.forEach(([,correct,reason],i)=>{
@@ -57,11 +67,33 @@
         [sequence[1],sequence[2]]=[sequence[2],sequence[1]];
         function show() {
           list.innerHTML=sequence.map((step,i)=>
-            '<li><span>'+esc(activity.steps[step])+'</span><span class="depth-order-controls">'+
+            '<li draggable="true" data-order="'+step+'"><span>'+esc(activity.steps[step])+'</span><span class="depth-order-controls">'+
             '<button type="button" class="secondary" data-depth-move="-1" data-depth-step="'+step+'" '+(i===0?'disabled ':'')+'aria-label="'+esc(activity.steps[step])+' nach oben">↑</button>'+
             '<button type="button" class="secondary" data-depth-move="1" data-depth-step="'+step+'" '+(i===sequence.length-1?'disabled ':'')+'aria-label="'+esc(activity.steps[step])+' nach unten">↓</button></span></li>'
           ).join('');
         }
+        let dragged=null;
+        list.ondragstart=e=>{
+          const row=e.target.closest('li');
+          if(!row)return;
+          dragged=Number(row.dataset.order);e.dataTransfer.setData('text/plain',String(dragged));
+        };
+        list.ondragover=e=>{
+          const row=e.target.closest('li');
+          if(!row||dragged===null)return;
+          e.preventDefault();row.classList.add('landing');
+        };
+        list.ondragleave=e=>e.target.closest('li')?.classList.remove('landing');
+        list.ondragend=()=>{dragged=null;list.querySelectorAll('.landing').forEach(el=>el.classList.remove('landing'));};
+        list.ondrop=e=>{
+          const row=e.target.closest('li');
+          if(!row||dragged===null)return;
+          e.preventDefault();
+          const target=sequence.indexOf(Number(row.dataset.order));
+          sequence.splice(sequence.indexOf(dragged),1);sequence.splice(target,0,dragged);
+          report('„'+activity.steps[dragged]+'“ steht auf Platz '+(target+1)+'.');
+          dragged=null;show();
+        };
         list.onclick=event=>{
           const control=event.target.closest('button[data-depth-move]');
           if(!control) return;

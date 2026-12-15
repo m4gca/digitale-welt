@@ -5,7 +5,7 @@ root = Path(__file__).resolve().parents[1]
 target = Path(sys.argv[1]) if len(sys.argv)>1 else root.parent / 'Digitale-Welt.html'
 html = (root/'index.html').read_text()
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m:'<style>\n'+(root/m[1]).read_text()+'\n</style>', html)
-html = html.replace('<script defer src="js/components/musikstudio.js">', '<script defer src="assets/ton/tracks.js"></script><script defer src="js/components/musikstudio.js">')
+html = html.replace('<script defer src="js/components/musikstudio.js">', '<script defer src="assets/ton/tracks.js"></script><script defer src="assets/ton/tracks-105.js"></script><script defer src="assets/ton/tracks-120.js"></script><script defer src="js/components/musikstudio.js">')
 html = re.sub(r'<script defer src="([^"]+)"></script>', lambda m:'<script>\n'+(root/m[1]).read_text()+'\n</script>', html)
 # Inline scripts must run after the static DOM exists.
 scripts = re.findall(r'<script>.*?</script>', html, re.S)

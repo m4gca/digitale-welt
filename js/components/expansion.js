@@ -99,6 +99,17 @@
     },
     bind: ({caseId}) => {
       const current = checkCards[caseId];
+      current.rows.forEach(([, ,answer,why],i)=>{
+        const field=get('case-'+i),feedback=get('case-result-'+i);
+        feedback.setAttribute('role','status');
+        field.onchange=()=>{
+          const ok=field.value===answer;
+          feedback.textContent=!field.value?'':(ok?'Passt. ':'Prüfe deine Wahl. ')+why;
+          field.closest('section').classList.toggle('is-right',ok);
+          if(ok)RL.celebrate(field);
+          report('');
+        };
+      });
       get('case-check').onclick=()=>{
         let matched=0;
         current.rows.forEach(([, ,answer,why],i)=>{

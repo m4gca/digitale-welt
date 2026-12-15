@@ -2,20 +2,20 @@
   const {get} = RL.ui;
   const {icon} = RL;
   // Only the music studio needs the audio bank. The offline edition embeds it.
-  let bank;
-  function loadTracks() {
-    if(RL.tracks)return Promise.resolve(RL.tracks);
-    if(!bank)bank=new Promise((resolve,reject)=>{
+  const banks=new Map();
+  function loadTracks(bpm) {
+    if(RL.tracks?.['lofi-'+bpm])return Promise.resolve(RL.tracks);
+    if(!banks.has(bpm))banks.set(bpm,new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='assets/ton/tracks.js';
+      script.src='assets/ton/tracks'+(bpm===90?'':'-'+bpm)+'.js';
       script.onload=()=>resolve(RL.tracks);
-      script.onerror=()=>{bank=undefined;script.remove();reject(new Error('Tonspuren fehlen'));};
+      script.onerror=()=>{banks.delete(bpm);script.remove();reject(new Error('Tonspuren fehlen'));};
       document.head.append(script);
-    });
-    return bank;
+    }));
+    return banks.get(bpm);
   }
   const tracks=['Beat','Bass','Melodie'];
-  const groups=[['Genre',['Lo-Fi','House']],['Stimmung',['Sonnig','Nachtfahrt']],['Tempo',['90 BPM','120 BPM']]];
+  const groups=[['Genre',['Lo-Fi','House','Breakbeat']],['Stimmung',['Sonnig','Nachtfahrt','Verträumt']],['Tempo',['90 BPM','105 BPM','120 BPM']]];
   const notes=[
     'Der Beat legt die Schläge fest. Hör auf die tiefen Schläge und die kurzen, hellen Töne dazwischen.',
     'Der Bass spielt tiefe Töne. Er verbindet den Rhythmus mit den Akkorden. Probiere Kopfhörer, falls du ihn kaum hörst.',
@@ -23,17 +23,21 @@
   ];
   RL.experiments.musikstudio = root=>{
     root.innerHTML=`<div class="studio-panel studio-music"><section class="builder-controls">${RL.controls(groups)}
-      <button id="compose">${icon('music')} Track erstellen</button><p class="studio-note">Simulation mit vorbereiteten Tonspuren</p></section>
+      <button id="compose">${icon('music')} Track erstellen</button><p class="studio-note">27 Mixe aus vorbereiteten Tonspuren</p></section>
       <section class="mixer"><div class="mix-head"><div><span class="overline">Dein Mix</span><h2 id="song-name">Lo-Fi · Sonnig</h2></div>
         <div class="equalizer" aria-hidden="true">${'<i></i>'.repeat(14)}</div></div>
         <div class="lanes">${tracks.map((name,i)=>`<div class="lane"><button data-mute="${i}" aria-pressed="false" disabled>${name}<small>An</small></button><canvas width="820" height="112" aria-hidden="true"></canvas></div>`).join('')}</div>
         <div class="transport"><button id="listen" disabled>${icon('play')} Abspielen</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position im Track" disabled><output id="position">0:00</output></div>
+        <div class="mix-faders">${tracks.map((name,i)=>`<label>${name}<output>100 %</output><input type="range" min="0" max="100" value="100" data-level="${i}" aria-label="Lautstärke ${name}"></label>`).join('')}</div>
         <p id="music-state" role="status">Erstelle einen Track und hör dir die drei Spuren an.</p>
       </section></div>
       <section class="reading-card"><h2>Wie verändert sich dein Mix?</h2>
-      <p>Schalte Bass und Melodie aus. Vergleiche den Beat bei Lo-Fi und House. Stell dann das Tempo um. <strong>BPM</strong> gibt an, wie viele Schläge auf eine Minute kommen.</p>
+      <p>Stell dir eine Ansage über dem Song vor. Senke die Melodie auf 20 Prozent und lass den Beat stehen. Wo wäre jetzt Platz für eine Stimme?</p><p>Wechsle nur das Tempo. <strong>BPM</strong> gibt an, wie viele Schläge auf eine Minute kommen.</p>
       <p>In diesem Studio sind die Spuren vorher komponiert. Ein Musikmodell lernt aus Tonbeispielen und kann daraus neue Klangfolgen berechnen.</p></section>`;
-    loadTracks().catch(()=>{});
+    RL.presets(root,groups,[
+      ['Bus nach Hause',0,1,0],['Festival',1,0,2],['Skatepark',2,1,2],['Lernpause',0,2,1],['Mondlicht',1,2,0],['Streetdance',2,0,1]
+    ]);
+    loadTracks(90).catch(()=>{});
     const listen=get('listen'),compose=get('compose'),status=get('music-state'),seek=get('seek');
     const muteButtons=[...root.querySelectorAll('[data-mute]')];
     muteButtons.forEach((button,i)=>button.setAttribute('aria-label',tracks[i]+' stummschalten'));
@@ -45,6 +49,7 @@
     let active=false,playing=false,disposed=false,offset=0,origin=0,length=0,drawId=0;
     let selected=[];
     const muted=[false,false,false];
+    const levels=[1,1,1];
     const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
     const position=()=>playing?RL.clamp(context.currentTime-origin,0,length):offset;
     function draw(width=1) {
@@ -56,7 +61,7 @@
         const peaksToShow=Math.min(1,Math.max(0,width*2-i*.5));
         const values=peaks[i]||Array(137).fill(.04);
         values.slice(0,Math.ceil(values.length*peaksToShow)).forEach((value,k)=>{
-          ctx.globalAlpha=muted[i] ? .19 : (k/values.length<rate ? 1 : .64);
+          ctx.globalAlpha=muted[i] ? .15 : (k/values.length<rate ? 1 : .64)*(.22+.78*levels[i]);
           const h=3+value*97;
           ctx.fillRect(k*6,56-h/2,4,h);
         });
@@ -117,7 +122,7 @@
     function controls(disabled) {
       active=disabled;
       compose.disabled=disabled;
-      root.querySelectorAll('.choices input').forEach(el=>el.disabled=disabled);
+      root.querySelectorAll('.choices input,.preset-bar button').forEach(el=>el.disabled=disabled);
       for(const el of [listen,seek,...muteButtons])el.disabled=disabled||!buffers.length;
     }
     compose.onclick=async()=>{
@@ -125,7 +130,7 @@
       silence();offset=0;controls(true);
       if(innerWidth<790)root.querySelector('.mixer').scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});
       const settings=RL.settings();
-      const [genre,mood,bpm]=settings.map((i,n)=>[['lofi','house'],['hell','nacht'],[90,120]][n][i]);
+      const [genre,mood,bpm]=settings.map((i,n)=>[['lofi','house','breaks'],['hell','nacht','traum'],[90,105,120]][n][i]);
       const name=genre+'-'+mood+'-'+bpm;
       status.textContent='Tonspuren werden geladen …';
       try {
@@ -133,10 +138,10 @@
           context=new (window.AudioContext||window.webkitAudioContext)();
           analyser=context.createAnalyser();
           analyser.fftSize=256;analyser.connect(context.destination);
-          volumes=tracks.map(()=>{const gain=context.createGain();gain.connect(analyser);return gain;});
+          volumes=tracks.map((_,i)=>{const gain=context.createGain();gain.gain.value=levels[i];gain.connect(analyser);return gain;});
         }
         await context.resume();
-        const recordings=await loadTracks();
+        const recordings=await loadTracks(bpm);
         if(disposed)return;
         const keys=[genre+'-'+bpm,name+'-bass',name+'-melodie'];
         buffers=await Promise.all(keys.map(id=>context.decodeAudioData(Uint8Array.from(atob(recordings[id]),c=>c.charCodeAt(0)).buffer)));
@@ -174,12 +179,20 @@
       silence();offset=length*Number(seek.value)/1000;draw();
       if(resume)play();
     };
+    root.querySelectorAll('[data-level]').forEach((input,i)=>input.oninput=()=>{
+      levels[i]=Number(input.value)/100;
+      input.previousElementSibling.textContent=input.value+' %';
+      if(volumes[i])volumes[i].gain.setTargetAtTime(muted[i]?0:levels[i],context.currentTime,.012);
+      if(!active)draw();
+      if(!buffers.length)return;
+      status.textContent=muted.every((m,j)=>m||!levels[j])?'Alle Spuren sind stumm. Schalte eine wieder ein.':notes[i];
+    });
     muteButtons.forEach((button,i)=>button.onclick=()=>{
       muted[i]=!muted[i];
-      volumes[i].gain.setTargetAtTime(muted[i]?0:1,context.currentTime,.012);
+      volumes[i].gain.setTargetAtTime(muted[i]?0:levels[i],context.currentTime,.012);
       button.setAttribute('aria-pressed',String(muted[i]));
       button.querySelector('small').textContent=muted[i]?'Stumm':'An';
-      status.textContent=muted.every(Boolean)?'Alle Spuren sind stumm. Schalte eine wieder ein.':notes[i];
+      status.textContent=muted.every((m,j)=>m||!levels[j])?'Alle Spuren sind stumm. Schalte eine wieder ein.':notes[i];
       draw();
     });
     root.querySelectorAll('.choices input').forEach(el=>el.onchange=()=>{

@@ -3,6 +3,10 @@
   const {get}=RL.ui;
   const labs = RL.experiments = {};
   const library={
+    quellencheck:['Wie gehst du mit einer falschen Auskunft um?','Prüfe die Chatantwort Satz für Satz. Was belegt der Originaltext wirklich?','fakten/weiterleiten','Einen Gruppenchat richtigstellen'],
+    stimmen:['Was zählt als Beleg?','Hör dir die Sprachnachricht an. Wähle eine zweite Quelle, bevor du die Meldung in der Gruppe teilst.','fakten/termin','Zwei Termine abgleichen'],
+    lerncoach:['Dein nächstes Gespräch','Wähle die Art der Hilfe. Probiere aus, mit welchem Tipp du die Aufgabe selbst lösen kannst.','ki-nutzen/lernhilfe','Einen Lernauftrag bauen'],
+    ranking:['Was passiert nach einem Like?','Du bestimmst, wie die App sortiert. Erfülle drei Aufträge mit denselben sechs Videos.','feed','Mit eigenen Likes testen'],
     bildstudio:['Wie verändert ein Wort das Bild?','Wähle die Bausteine und erzeuge eine Fassung. Tippe danach auf ein Wort im Bildauftrag.','bilder/prompt','Bildaufträge üben'],
     musikstudio:['Was steckt in deinem Beat?','Wähle deinen Sound. Schalte im fertigen Mix einzelne Spuren ein und aus.','ton/melodie','Melodien vergleichen'],
     wortspiel:['Welches Wort kommt als Nächstes?','Rate, welches Wort in den Beispielen am häufigsten folgt. Dann siehst du die Verteilung.','fakten/chat','Warum Chatbots raten'],
@@ -18,10 +22,32 @@
     return groups.map(([name,options],i)=>`<fieldset class="choices"><legend>${name}</legend>${options.map((text,j)=>`<label><input type="radio" name="setting-${i}" value="${j}" ${j===0?'checked':''}><span>${text}</span></label>`).join('')}</fieldset>`).join('');
   };
   RL.settings = ()=>[...get('lab').querySelectorAll('.choices input:checked')].map(el=>Number(el.value));
+  RL.presets=(root,groups,sets)=>{
+    const bar=document.createElement('div');
+    bar.className='preset-bar';
+    bar.innerHTML='<b>Vorlagen</b>'+sets.map(([label],i)=>'<button data-preset="'+i+'" aria-pressed="false">'+label+'</button>').join('')+'<button data-preset="random">'+icon('magic')+' Zufall</button>';
+    root.querySelector('.studio-panel').before(bar);
+    const buttons=[...bar.querySelectorAll('button')];
+    const fields=[...root.querySelectorAll('.choices')];
+    bar.onclick=e=>{
+      const button=e.target.closest('button');
+      if(!button||button.disabled)return;
+      const k=button.dataset.preset;
+      const values=k==='random'?groups.map(([,labels])=>Math.floor(Math.random()*labels.length)):sets[k].slice(1);
+      if(k==='random'&&values.every((v,i)=>RL.settings()[i]===v))values[0]=(values[0]+1)%groups[0][1].length;
+      fields.forEach((field,i)=>field.querySelectorAll('input')[values[i]].checked=true);
+      fields[0].querySelector(':checked').dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    function sync(){
+      const values=RL.settings();
+      sets.forEach((set,i)=>buttons[i].setAttribute('aria-pressed',String(values.every((v,j)=>set[j+1]===v))));
+    }
+    root.addEventListener('change',sync);sync();
+  };
   const passages = [
     ['Nach dem Training fülle ich meine Flasche mit',['Tee','Wasser','Saft'],[2,14,4],'Nach „Training“ kommt in unserer Sammlung oft „Wasser“. Was du wirklich trinkst, kann das Modell daraus nicht wissen.'],
     ['Zum Aufwärmen im Schnee fülle ich meine Flasche mit',['Tee','Wasser','Saft'],[12,5,3],'Der Satz endet gleich wie eben. Der Anfang hat sich geändert. In den Beispielen ist jetzt „Tee“ viel häufiger.'],
-    ['Ich sitze im Bus. An der nächsten Haltestelle steige ich',['ein','um','aus'],[1,8,11],'„Aus“ liegt knapp vor „um“. Auch das zweite Wort kann sinnvoll sein.'],
+    ['Ich sitze im Bus. An der nächsten Haltestelle steige ich',['ein','um','aus'],[1,8,11],'Auch „um“ passt, wenn du den Bus wechselst. Die häufigste Fortsetzung ist nicht die einzig mögliche.'],
     ['In meinem Kalender steht das Finale am',['Sonntag','Freitag','Samstag'],[6,4,10],'Unsere Beispielsätze sagen nichts über deinen Kalender. Um den tatsächlichen Tag zu finden, müsstest du nachsehen.']
   ];
   labs.wortspiel = root=>{
@@ -44,7 +70,7 @@
         root.querySelectorAll('[data-word]').forEach(b=>{b.disabled=true;b.classList.toggle('winner',+b.dataset.word===best);});
         const last=round===passages.length-1;
         if(last)progress.finish('wortspiel');
-        get('word-result').innerHTML=`<div class="distribution">${words.map((word,i)=>`<div><b>${word}</b><div class="meter"><i style="width:${counts[i]/sum*100}%"></i></div><b>${counts[i]/sum*100} %</b></div>`).join('')}</div>
+        get('word-result').innerHTML=`<div class="distribution">${words.map((word,i)=>`<div><b>${word}</b><div class="meter"><i style="width:${counts[i]/sum*100}%"></i></div><b>${RL.percent(counts[i],sum)}</b></div>`).join('')}</div>
         <p><strong>${index===best?'Treffer!':'„'+words[best]+'“ liegt vorn.'}</strong> ${why}</p>
         ${last?`<h3>${points} von ${passages.length} richtig getippt</h3>`:''}<button id="word-next">${last?'Noch mal spielen':'Nächster Satz'}</button>`;
         get('word-next').onclick=()=>{

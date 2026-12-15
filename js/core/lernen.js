@@ -32,7 +32,11 @@
     {id:'bildstudio',title:'Bildstudio',art:'bild',line:'Bau dein Bild aus Wörtern.',icon:'camera',award:'Prompt-Profi',topic:'bilder'},
     {id:'musikstudio',title:'Musikstudio',art:'musik',line:'Misch deinen eigenen Track.',icon:'headphones',award:'Beat-Baumeister',topic:'ton'},
     {id:'wortspiel',title:'Wortvorhersage',art:'wort',line:'Was kommt als Nächstes?',icon:'chat',award:'Wortakrobat',topic:'ki'},
-    {id:'feed',title:'Dein Feed',art:'feed',line:'Was machen drei Likes aus?',icon:'heart',award:'Feed-Forscher',topic:'online'}
+    {id:'feed',title:'Dein Feed',art:'feed',line:'Was machen drei Likes aus?',icon:'heart',award:'Feed-Forscher',topic:'online'},
+    {id:'quellencheck',title:'Faktencheck',art:'lupe',line:'Was hat der Chat erfunden?',icon:'search',award:'Spurensucher',topic:'fakten'},
+    {id:'stimmen',title:'Stimmencheck',art:'mikro',line:'Wer steckt hinter der Nachricht?',icon:'headphones',award:'Deepfake-Detektiv',topic:'fakten'},
+    {id:'lerncoach',title:'Lerncoach',art:'buch',line:'Hol dir einen Tipp und löse selbst.',icon:'book',award:'Lernstratege',topic:'ki-nutzen'},
+    {id:'ranking',title:'Video-Ranking',art:'clips',line:'Welcher Clip landet ganz oben?',icon:'play',award:'Regisseur',topic:'online'}
   ];
   RL.chapters = {
     ki:['magic','Musterfinder','Ein Mailfilter hat aus Nachrichten gelernt. Was tut er mit einer neuen Mail?',['Er ordnet sie ein.','Er schreibt eine Antwort.'],0,'Der Filter vergleicht Merkmale und entscheidet, ob die Mail zu Spam passt.'],
@@ -84,6 +88,7 @@
     try {localStorage.setItem(key,JSON.stringify([...done]));} catch {available=false;}
     update();
     const prize=awards().find(x=>x.earned&&!before.includes(x.id));
+    RL.celebrate?.(document.getElementById('progress-link'));
     const toast=document.getElementById('reward');
     toast.innerHTML=RL.icon(prize?'trophy':'check')+(prize?'Abzeichen verdient · '+prize.title:'Aufgabe geschafft!');
     toast.hidden=false;

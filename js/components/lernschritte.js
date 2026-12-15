@@ -1,23 +1,6 @@
 (() => {
   const {get}=RL.ui;
   const {icon,progress}=RL;
-  const readingQuestions={
-    entwicklung:['Ein Programm berechnet alle möglichen Spielzüge nach festen Regeln. Was musste es dafür lernen?',['Gar nichts. Es kann die Regeln direkt anwenden.','Jeden Spielzug aus einem Trainingsfoto.'],0,'Frühe KI-Programme konnten mit festgelegten Regeln nach Lösungen suchen. Ein lernendes Modell nutzt dagegen Beispiele.'],
-    tontext:['Du gibst „leise Glocken, kein Gesang“ zweimal ein. Was steht damit fest?',['Die genaue Tonfolge','Die gewünschte Klangrichtung'],1,'Die Beschreibung lässt Einzelheiten offen. Wenn du eine bestimmte Aufnahme brauchst, sichere genau diese Fassung.'],
-    'eigener-fall':['Was möchtest du untersuchen?',['Ein Bild oder Musik','Eine Behauptung','Ein Angebot'],null,['Vergleiche eine feste Stelle zwischen zwei Versionen.','Suche die früheste erreichbare Quelle für den Satz.','Prüfe den Endpreis mit und ohne Extras.']]
-  };
-  function readingStarter(entry) {
-    const [question,answers,right,why]=readingQuestions[entry.id];
-    const section=document.createElement('section');
-    section.className='reading-starter';
-    section.innerHTML=`<h2>${question}</h2><div class="actions">${answers.map((answer,i)=>`<button class="secondary" data-first="${i}">${answer}</button>`).join('')}</div><p class="feedback" role="status"></p>`;
-    section.querySelectorAll('button').forEach(button=>button.onclick=()=>{
-      const i=+button.dataset.first;
-      section.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-      section.querySelector('p').textContent=right===null?why[i]:(right===i?'Genau. ':'Schau genauer hin. ')+why;
-    });
-    return section;
-  }
   function shorten(root) {
     if(!('Segmenter' in Intl))return;
     const splitter=new Intl.Segmenter('de',{granularity:'sentence'});
@@ -53,10 +36,7 @@
       const later=isReading && (i>0||['tontext','entwicklung'].includes(entry.id));
       (later?explain:practice).push(element);
     });
-    if (readingQuestions[entry.id]) {
-      const first=readingStarter(entry);
-      body.prepend(first);practice.unshift(first);
-    }
+
     // Keep instructions near the interactive example while moving the long reading to its own step.
     if(method){
       const instructions=document.createElement('details');
@@ -99,6 +79,7 @@
       current=n;
       const active=stages[n];
       bar.dataset.label=active.name;
+      article.dispatchEvent(new CustomEvent("lesson-step",{detail:active.id}));
       stages.forEach(({nodes},i)=>{
         nodes.forEach(node=>node.hidden=i!==n);
         if(n===i)links[i].setAttribute('aria-current','step');
@@ -121,7 +102,7 @@
         target.focus({preventScroll:true});
         const x=links[n].offsetLeft-bar.offsetLeft;
         bar.scrollLeft=Math.max(0,x-(bar.clientWidth-links[n].offsetWidth)/2);
-        bar.scrollIntoView({block:'start'});
+        bar.scrollIntoView({block:'start',behavior:RL.gentle()});
       }
     }
     article.querySelectorAll('[data-page-jump]').forEach(button=>button.onclick=()=>{

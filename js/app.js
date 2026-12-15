@@ -110,7 +110,7 @@
   }
   function sources() {
     const groups = [
-      ['Experimente und Mediennachweise',['tokens','recs','earthrise','chorus','spatzen']],
+      ['Experimente und Mediennachweise',['tokens','recs','deepfake','piper','earthrise','chorus','spatzen']],
       ['KI verstehen und nutzen',['oecd','dartmouth','training','bias','classification-metrics','bsi']],
       ['Technik, Robotik und Berufe',['ifr','mechatronik','automation','bibb','iab']],
       ['Bilder und Musik',['ddpm','ldm','ddim','seed','edit','img','music']],
@@ -158,6 +158,9 @@
       RL.depth.bind(entry);
       RL.workshop.bind(entry);
       RL.steps(entry);
+      const stop=dispose;
+      const cleanup=RL.tryExample(entry);
+      dispose=()=>{cleanup?.();stop();};
       label=entry.title;
     } else if(topic) {
       main.innerHTML=chapter(topic);
@@ -179,7 +182,8 @@
     navigation(topic?'themen':lab?'experimente':group);
     bindSaved(route);
     main.dataset.route = route;
-    if(focus){window.scrollTo(0,0);main.focus({preventScroll:true});}
+    RL.motion?.(main);
+    if(focus){window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});}
   }
   document.querySelector('.skip').onclick=event=>{event.preventDefault();main.focus();main.scrollIntoView();};
   window.addEventListener('hashchange',()=>render(true));

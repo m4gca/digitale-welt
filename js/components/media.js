@@ -222,7 +222,7 @@
         get('activity-status').textContent=changed+' von 16 Tönen unterscheiden sich von der vorigen Fassung.';
       }
       get('lock').onchange=render;
-      get('temperature').oninput=()=>{get('temperature-out').textContent=(+get('temperature').value).toFixed(1).replace('.',',');};
+      get('temperature').oninput=()=>{get('temperature-out').textContent=RL.number(+get('temperature').value);};
       get('new-music').onclick=()=>generate(true); get('same').onclick=()=>generate(false);
       get('play').onclick=()=>player.play(notes,'Aktuelle Fassung wird abgespielt.');
       get('before').onclick=()=>player.play(previous,'Vorige Fassung wird abgespielt.');
@@ -255,7 +255,7 @@
       get('stop').onclick=()=>{player.stop();get('activity-status').textContent='Wiedergabe gestoppt.';};
       get('reveal').onclick=()=>{
         const values = pair.map(repetitions);
-        get('blind-result').textContent=values.map((count,i)=>(i?'B':'A')+': Temperatur '+temperatures[i].toLocaleString('de-DE')+', '+count+' direkte Wiederholungen').join(' · ');
+        get('blind-result').textContent=values.map((count,i)=>(i?'B':'A')+': Temperatur '+RL.number(temperatures[i])+', '+count+' direkte Wiederholungen').join(' · ');
         const low = temperatures.indexOf(.4);
         const trial = round % trials.length;
         compared.set(trial,[values[low],values[1-low]]);
