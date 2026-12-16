@@ -7,7 +7,7 @@
   const choices = values => values.map((value,i)=>[String(i),value]);
   const checkBoxes = (values, name='choice') => values.map((text,i)=>'<label class="tick"><input name="'+name+'" type="checkbox" value="'+i+'"><span>'+text+'</span></label>').join('');
   const selected = (name='choice') => [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>+x.value);
-  const write = (value) => {get('activity-status').textContent=value;};
+  const write = (value,correct) => {const node=get('activity-status');RL.ui.mark(node,correct);node.textContent=value;};
   const sourceCard = ([key,title,text]) => '<details class="document"><summary><span class="doc-letter">'+key+'</span> '+title+'</summary><p>'+text+'</p></details>';
 
   const promptVariants = [
@@ -31,7 +31,7 @@
         if(fields[1]!=='0') missing.push('Der Auftrag verlangt Hochformat und freie Fläche rechts.');
         if(!fields[2]) missing.push('Wähle eine passende Beleuchtung.');
         if(fields[3]!=='0') missing.push('Die rechte Fläche soll ohne Schrift bleiben.');
-        write(missing.join(' ') || 'Die Beschreibung deckt die Vorgaben ab. Prüfe am Bild, ob die rechte Fläche wirklich frei geblieben ist.');
+        write(missing.join(' ') || 'Die Beschreibung deckt die Vorgaben ab. Prüfe am Bild, ob die rechte Fläche wirklich frei geblieben ist.',!missing.length);
       };
       get('copy').onclick=()=>{
         if (!current().some(Boolean)) {write('Wähle zuerst einen Baustein.');return;}
@@ -55,7 +55,7 @@
       get('pair-check').onclick=()=>{
         const values=answers.map((_,i)=>get('pair'+i).value);
         if(values.some(v=>!v)){write('Wähle für jede Untersuchung zwei Bilder.');return;}
-        write(values.map((v,i)=>(v===answers[i]?'Passt. ':'Hier ändern sich mehrere Dinge oder die falsche Einstellung. ')+notes[i]).join(' '));
+        write(values.map((v,i)=>(v===answers[i]?'Passt. ':'Hier ändern sich mehrere Dinge oder die falsche Einstellung. ')+notes[i]).join(' '),values.every((v,i)=>v===answers[i]));
       };
     }
   };
@@ -70,6 +70,7 @@
       cases.forEach(([, ,answer,why],i)=>{
         const value=get('decision'+i).value;
         if(value) answered++;
+        RL.ui.mark(get('result'+i),value?value===answer:null);
         get('result'+i).textContent=value ? (value===answer?'Passt. ':'Schau noch einmal auf das Ziel. ')+why : 'Hier fehlt eine Auswahl.';
       });
       write(answered+' von '+cases.length+' Fällen verglichen.');
@@ -109,7 +110,7 @@
       get('order-reset').onclick=()=>{sequence=[...start];render();write('Die Schritte sind wieder in der Ausgangsreihenfolge.');};
       get('order-check').onclick=()=>{
         const misplaced=sequence.findIndex((step,index)=>step!==index);
-        write(misplaced<0?'Der Ablauf passt. Du kannst jederzeit auf die Vorlage zurückgreifen und kontrollieren, was sich geändert hat.':'Überlege, welcher Schritt vor „'+ordered[sequence[misplaced]]+'“ liegen muss. Tipp: '+['Zuerst die Vorlage sichern.','Lege vor dem Bearbeiten fest, was erhalten bleiben soll.','Erst bearbeiten, dann kontrollieren.','Prüfe am Original, bevor du exportierst.','Der Export ist der letzte Schritt.'][misplaced]);
+        write(misplaced<0?'Der Ablauf passt. Du kannst jederzeit auf die Vorlage zurückgreifen und kontrollieren, was sich geändert hat.':'Überlege, welcher Schritt vor „'+ordered[sequence[misplaced]]+'“ liegen muss. Tipp: '+['Zuerst die Vorlage sichern.','Lege vor dem Bearbeiten fest, was erhalten bleiben soll.','Erst bearbeiten, dann kontrollieren.','Prüfe am Original, bevor du exportierst.','Der Export ist der letzte Schritt.'][misplaced],misplaced<0);
       };
       render();
     }
@@ -122,7 +123,7 @@
       prose('<p>Kontrolliere bei deinem nächsten Export auch die Dinge, die du gar nicht angefasst hast. Gerade kleine Schrift, Logos und Maße lassen sich im direkten Vergleich gut prüfen.</p>'),
     bind:()=>{get('proof-check').onclick=()=>{
       const values=selected();
-      write(values.length===2&&values.includes(1)&&values.includes(2)?'Richtig erkannt. Geschenkfarbe ist der Auftrag. Eintritt und Vereinslogo müssen zum Original zurück.':'Vergleiche den Änderungsauftrag mit beiden Fassungen. Die Eintrittsangabe und der Buchstabe im Logo sind neu, obwohl sie gleich bleiben sollten.');
+      write(values.length===2&&values.includes(1)&&values.includes(2)?'Richtig erkannt. Geschenkfarbe ist der Auftrag. Eintritt und Vereinslogo müssen zum Original zurück.':'Vergleiche den Änderungsauftrag mit beiden Fassungen. Die Eintrittsangabe und der Buchstabe im Logo sind neu, obwohl sie gleich bleiben sollten.',values.length===2&&values.includes(1)&&values.includes(2));
     };}
   };
   P.handoff = {
@@ -154,7 +155,7 @@
       prose('<h2>Wenn „Vorschau“ noch nicht reicht</h2><p>Frage die Person, die das Stück erzeugt hat, nach Werkzeug, Tarif und Datei. Lass sie die passende Nutzungsregel zeigen. Wenn eine Angabe fehlt, haltet den Clip lokal zurück oder verwendet eine Aufnahme, deren Nutzung schon geklärt ist.</p>'),
     bind:()=>{get('audio-review').onclick=()=>{
       const values=selected();
-      write(values.length===3&&[0,1,3].every(n=>values.includes(n))?'Die Liste passt. Sie deckt Bearbeitung, vorgesehene Nutzung und den fertigen Export ab.':'Vergleiche die Stellen im fertigen Export. Die Musik lässt sich dort gezielt senken. Für eine Veröffentlichung braucht ihr außerdem die passende Nutzungsinformation.');
+      write(values.length===3&&[0,1,3].every(n=>values.includes(n))?'Die Liste passt. Sie deckt Bearbeitung, vorgesehene Nutzung und den fertigen Export ab.':'Vergleiche die Stellen im fertigen Export. Die Musik lässt sich dort gezielt senken. Für eine Veröffentlichung braucht ihr außerdem die passende Nutzungsinformation.',values.length===3&&[0,1,3].every(n=>values.includes(n)));
     };}
   };
 
@@ -172,6 +173,7 @@
           const source=get('d'+i).value, userJudgment=get('v'+i).value;
           const good=doc===source && judgment===userJudgment;
           if(good) matched++;
+          RL.ui.mark(get('evidence'+i),source&&userJudgment?good:null);
           get('evidence'+i).textContent=!source||!userJudgment?'Wähle Dokument und Urteil.':(good?'Passt. ':'Prüfe Dokument '+doc+'. ')+why;
         });
         write(matched+' von '+current.claims.length+' Zuordnungen passen zur Akte.');
@@ -191,7 +193,7 @@
       get('mark-reset').onclick=()=>{marks.forEach(b=>b.setAttribute('aria-pressed','false'));write('Markierung gelöscht.');};
       get('mark-check').onclick=()=>{
         const values=marks.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>+b.dataset.mark);
-        write(values.length===4&&[0,1,2,3].every(n=>values.includes(n))?'Die vier Ausschnitte begrenzen Zeitraum, Ort, Bezugsgröße und Gegenstand.':'Suche im Beleg die vier Einschränkungen: Wann? Wo? Gemessen pro was? Bezogen worauf?');
+        write(values.length===4&&[0,1,2,3].every(n=>values.includes(n))?'Die vier Ausschnitte begrenzen Zeitraum, Ort, Bezugsgröße und Gegenstand.':'Suche im Beleg die vier Einschränkungen: Wann? Wo? Gemessen pro was? Bezogen worauf?',values.length===4&&[0,1,2,3].every(n=>values.includes(n)));
       };
     }
   };
@@ -220,6 +222,7 @@
           const choice=+button.dataset.guess, row=guesses[round], hit=choice===row.correct;
           if(hit) {scoreA++;scoreB++;} else if(choice>=0) scoreB--;
           get('a-score').textContent=scoreA;get('b-score').textContent=scoreB;
+          RL.ui.mark(get('guess-result'),choice===-1?null:hit);
           get('guess-result').textContent=(choice===-1?'Du hast gepasst. ':hit?'Treffer. ':'Danebengelegen. ')+'In der Akte stand „'+row.answers[row.correct]+'“.';
           round++;show();
           (next.querySelectorAll('button')[nextFocus]||get('guess-reset')).focus();
@@ -246,7 +249,7 @@
       get('message-check').onclick=()=>{
         if(fields.some(x=>x.value==='')){write('Ergänze alle drei Sätze.');return;}
         const feedback=['Der Chat braucht die korrigierte, konkrete Ortsangabe.','Nenne den aktuellen Vereinsplan, damit andere die Stelle finden.','Die Eingangsfrage bleibt offen.'];
-        write(fields.every(x=>x.value==='0')?'Die Nachricht trennt die korrigierte Angabe, ihre Quelle und die offene Frage.':fields.map((x,i)=>x.value==='0'?'':feedback[i]).filter(Boolean).join(' '));
+        write(fields.every(x=>x.value==='0')?'Die Nachricht trennt die korrigierte Angabe, ihre Quelle und die offene Frage.':fields.map((x,i)=>x.value==='0'?'':feedback[i]).filter(Boolean).join(' '),fields.every(x=>x.value==="0"));
       };
       get('message-copy').onclick=()=>preview()?RL.copy(preview(),get('activity-status'),'nachricht.txt'):write('Wähle zuerst einen Satz.');
     }
@@ -277,7 +280,7 @@
         body.innerHTML='<h2>Warenkorb</h2><dl class="receipt"><div><dt>Eintrittskarte</dt><dd>16,00 €</dd></div><div><dt>Bearbeitungsgebühr</dt><dd>2,00 €</dd></div>'+(extra?'<div><dt>Flexpaket</dt><dd>5,00 €</dd></div>':'')+'<div><dt>Werbe-E-Mails</dt><dd>'+(ads?'Ausgewählt':'Abgelehnt')+'</dd></div><div class="total"><dt>Gesamt</dt><dd>'+amount+',00 €</dd></div></dl><button id="cart-edit">Auswahl bearbeiten</button>';
         get('cart-edit').onclick=()=>options(true);
         get('cart-edit').focus();
-        write(!extra&&!ads?'Der Warenkorb passt: 18 Euro, kein Zusatzpaket, keine Werbung.':(extra?'Das Flexpaket sprengt dein Budget. ':'Das Budget passt. ')+(ads?'Werbe-E-Mails sind noch eingeschaltet. ':'Werbe-E-Mails sind aus.'));
+        write(!extra&&!ads?'Der Warenkorb passt: 18 Euro, kein Zusatzpaket, keine Werbung.':(extra?'Das Flexpaket sprengt dein Budget. ':'Das Budget passt. ')+(ads?'Werbe-E-Mails sind noch eingeschaltet. ':'Werbe-E-Mails sind aus.'),!extra&&!ads);
       }
       offer();
     }
@@ -348,7 +351,7 @@
         if(purpose!=='clear')problems.push('„Verbessern“ sagt nicht, welche Daten genutzt werden.');
         if(setting!=='off')problems.push('Das vorausgewählte Häkchen kann übersehen werden.');
         if(layout!=='equal')problems.push('Der Weg zur Ablehnung ist weniger sichtbar und erfordert einen Umweg.');
-        write(problems.join(' ') || 'Die Abfrage erklärt Zweck und Auswahl. Beide Wege sind direkt erreichbar.');
+        write(problems.join(' ') || 'Die Abfrage erklärt Zweck und Auswahl. Beide Wege sind direkt erreichbar.',!problems.length);
       };
       render();
     }
@@ -360,7 +363,7 @@
       prose('<h2>Entwirf den nächsten Vergleich</h2><p>Ändere im nächsten Test nur, wann der Preis sichtbar ist. Lass Beschriftung und Reihenfolge gleich. Frage direkt danach: „Was kostet das gewählte Paket?“ Was würdest du zusätzlich beobachten, wenn eine Testperson den Preis versteht und trotzdem aus Versehen bestellt?</p>'),
     bind:()=>{get('metrics-check').onclick=()=>{
       const values=selected();
-      write(values.length===3&&[0,2,4].every(n=>values.includes(n))?'Die drei Aussagen beschreiben beobachtete Unterschiede. Die Tabelle erklärt noch nicht, welches Detail sie verursacht hat.':'Lies die Werte zu Entscheidung, Verständnis und Beschwerden getrennt. „Häufiger gewählt“ lässt offen, ob das Angebot attraktiver war.');
+      write(values.length===3&&[0,2,4].every(n=>values.includes(n))?'Die drei Aussagen beschreiben beobachtete Unterschiede. Die Tabelle erklärt noch nicht, welches Detail sie verursacht hat.':'Lies die Werte zu Entscheidung, Verständnis und Beschwerden getrennt. „Häufiger gewählt“ lässt offen, ob das Angebot attraktiver war.',values.length===3&&[0,2,4].every(n=>values.includes(n)));
     };}
   };
 
@@ -381,6 +384,7 @@
         current.tasks.forEach(([, ,answer,why],i)=>{
           const pass=picked[i]!==''&&+picked[i]===answer;
           if(pass)correct++;
+          RL.ui.mark(get('project-feedback-'+i),picked[i]===''?null:pass);
           get('project-feedback-'+i).textContent=picked[i]===''?'Wähle einen Schritt.':(pass?'Passt. ':'Hier fehlt etwas. ')+why;
         });
         write(correct+' von '+current.tasks.length+' Vorschlägen passen zu den Unterlagen.');

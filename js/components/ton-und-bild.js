@@ -33,6 +33,7 @@
       original.textContent=initial?'Retusche zeigen':'Original zeigen';
       whole.textContent=global?'Zurück zur Maske':'Ganzes Bild ersetzen';
       const covers=Math.hypot(tx-x,ty-y)+tr<=r, safe=Math.hypot(lx-x,ly-y)>=r+logo;
+      RL.ui.mark(hint,check&&!initial ? !global&&covers&&safe : null);
       hint.textContent=initial?'Vor der Änderung sind beide Zeichen da.':global?'Beide Zeichen sind weg. Hole das Logo mit einer kleineren Auswahl zurück.':
         !safe?'Die Maske schneidet ins blaue Logo.':!covers?'Der rote Aufkleber ist noch zu sehen.':'Kein Rot mehr sichtbar. Prüfe den Rand des Logos.';
       if(check&&!initial&&!global&&covers&&safe){
@@ -144,9 +145,11 @@
         const row=pattern.findIndex((r,i)=>r.join('')!==goal[i]);
         if(row!==-1){
           const diff=pattern[row].filter((v,i)=>v!==+goal[row][i]).length;
+          RL.ui.mark(result,false);
           result.textContent='Prüfe zuerst die '+drums[row]+'. '+(diff===1?'Ein Feld weicht ab.':diff+' Felder weichen ab.');return;
         }
         stop();read.textContent='Alle drei Spuren stimmen mit der Vorlage überein.';
+        RL.ui.mark(result,true);
         result.textContent='24 von 24 Feldern passen.';buttons.forEach(b=>b.disabled=true);
         done('Das Muster stimmt. Hör es bei einem anderen Tempo an. Die Reihenfolge bleibt gleich.');
       };
@@ -178,6 +181,7 @@
     slot.querySelector('[data-natural]').onclick=()=>{speed.value=100;pitch.checked=true;change();};
     slot.querySelectorAll('[data-heard]').forEach((btn,k)=>btn.onclick=()=>{
       const out=slot.querySelector('.audio-proof>div:last-child p');
+      RL.ui.mark(out,k===correct);
       if(k!==correct){out.textContent='Vergleiche Datum, Inhalt und Absender getrennt. Was steht tatsächlich im Zusatzhinweis?';return;}
       audio.pause();out.textContent='';btn.classList.add('approved');slot.querySelectorAll('[data-heard]').forEach(b=>b.disabled=true);
       done(why);

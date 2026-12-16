@@ -112,6 +112,7 @@
   function sources() {
     const groups = [
       ['Technik zum Ausprobieren',['threshold','context','abtest','median','ocr','bildlogik']],
+      ['Echt oder KI? · Archivaufnahmen und Texte',RL.quizSources],
       ['Experimente und Mediennachweise',['tokens','sampling','recs','deepfake','pitch','sequencer','piper','earthrise','chorus','spatzen']],
       ['KI verstehen und nutzen',['oecd','dartmouth','training','bias','classification-metrics','bsi']],
       ['Technik, Robotik und Berufe',['ifr','mechatronik','automation','bibb','iab']],

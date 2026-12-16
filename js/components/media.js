@@ -296,8 +296,10 @@
       get('review-tracks').onclick=()=>{
         const values=[0,1,2].map(i=>get('trackrole'+i).value);
         const valid = values.every(Boolean);
+        RL.ui.mark(get('track-feedback'));
         if (!valid) {get('track-feedback').textContent='Wähle zu jedem Einsatz einen Entwurf.';return;}
         const reference=['A','B','C'];
+        RL.ui.mark(get('track-feedback'),values.every((v,i)=>v===reference[i]));
         get('track-feedback').textContent=values.every((v,i)=>v===reference[i])?'Die Verteilung passt zu diesem Auftrag. A hat einen wiedererkennbaren Einstieg, B lässt Platz für die Stimme und C endet klar.':'Ein Vorschlag zum Testen: A als wiedererkennbare Eröffnung, B unter Sprache, C als Schluss. Höre nach, welche Stelle an deiner Auswahl besser zum Auftrag passen könnte.';
       };
       return player.dispose;

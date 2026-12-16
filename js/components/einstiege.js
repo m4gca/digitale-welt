@@ -24,7 +24,7 @@
         const prompt=document.createElement('p');prompt.textContent=text;bubbles.append(prompt);
         options.innerHTML=choices.map(action).join('');
         options.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
-          if(i!==correct){report(hint);return;}
+          if(i!==correct){report(hint,false,true);return;}
           const reply=document.createElement('p');reply.textContent=choices[i];reply.className='answer';bubbles.append(reply);
           step++;options.replaceChildren();
           if(step===turns.length)report('Beide Entscheidungen passen.',true);
@@ -48,7 +48,7 @@
       checks.forEach(el=>el.onchange=redraw);redraw();
       stage.querySelector('[data-budget]').onclick=()=>{
         const wrong=checks.findIndex((x,i)=>x.checked!==items[i][2]);
-        report(wrong<0?'Kosten und Auftrag stimmen.':(items[wrong][2]?'Es fehlt noch etwas. ':'Prüfe „'+items[wrong][0]+'“. ')+items[wrong][3],wrong<0);
+        report(wrong<0?'Kosten und Auftrag stimmen.':(items[wrong][2]?'Es fehlt noch etwas. ':'Prüfe „'+items[wrong][0]+'“. ')+items[wrong][3],wrong<0,wrong>=0);
       };
     },
     sort(stage,data,report){
@@ -73,7 +73,7 @@
           bin.classList.remove('over');
           if(active<0){if(!tiles.every(t=>t.hidden))report('Wähle zuerst eine Karte.');return;}
           const [name,target,why]=items[active];
-          if(target!==i){report(why+' Versuche ein anderes Feld.');return;}
+          if(target!==i){report(why+' Versuche ein anderes Feld.',false,true);return;}
           const tile=tiles.find(t=>+t.dataset.tile===active);tile.hidden=true;active=-1;
           const item=document.createElement('span');item.textContent='✓ '+name;bin.append(item);
           report(why,tiles.every(t=>t.hidden));
@@ -89,7 +89,7 @@
       stage.innerHTML=`<p>Tippe die Schritte in der richtigen Reihenfolge an.</p><ol class="mini-chain">${items.map((_,i)=>`<li>${i+1}</li>`).join('')}</ol><div class="actions">${reorder(items).map(i=>action(items[i],i)).join('')}</div>`;
       stage.querySelectorAll('button').forEach(button=>button.onclick=()=>{
         const i=+button.dataset.mini;
-        if(i!==step){report('Dafür fehlt noch ein Schritt. Was muss zuerst passieren?');return;}
+        if(i!==step){report('Dafür fehlt noch ein Schritt. Was muss zuerst passieren?',false,true);return;}
         const item=stage.querySelectorAll('li')[step];item.textContent=items[i];item.className='found';button.disabled=true;
         step++;report(step+' von '+items.length+' in der richtigen Reihenfolge.',step===items.length);
       });
@@ -103,7 +103,7 @@
         const [,target,why]=lines[i];
         if(!count)return;
         if(target){count--;b.classList.add('found');b.disabled=true;b.textContent='✓ '+lines[i][0];update();}
-        report(why,!count);
+        report(why,!count,!target);
       });
     },
     scale(stage,data,report){
@@ -136,7 +136,7 @@
       const buttons=stage.querySelectorAll('button');
       buttons.forEach((b,i)=>b.onclick=()=>{
         if(i===data.correct){b.classList.add('found');buttons.forEach(x=>x.disabled=true);report('Gut beobachtet.',true);}
-        else report(data.before?'Schau dir die Beschriftung links und rechts genau an.':'Vergleiche Konturen, Motiv und Licht noch einmal.');
+        else report(data.before?'Schau dir die Beschriftung links und rechts genau an.':'Vergleiche Konturen, Motiv und Licht noch einmal.',false,true);
       });
     },
     rhythm(stage,{goal,initial},report){
@@ -148,7 +148,7 @@
       const stop=()=>{clearInterval(timer);steps.forEach(x=>x.classList.remove('beat'));};
       steps.forEach((b,i)=>b.onclick=()=>{notes[i]=1-notes[i];b.setAttribute('aria-pressed',String(!!notes[i]));report('');});
       stage.querySelector('[data-test]').onclick=()=>{
-        const i=goal.findIndex((v,j)=>v!==notes[j]);report(i<0?'Der Takt stimmt.':'Prüfe Schlag '+(i+1)+' und vergleiche ihn mit Schlag '+(i-3)+'.',i<0);
+        const i=goal.findIndex((v,j)=>v!==notes[j]);report(i<0?'Der Takt stimmt.':'Prüfe Schlag '+(i+1)+' und vergleiche ihn mit Schlag '+(i-3)+'.',i<0,i>=0);
       };
       stage.querySelector('[data-run]').onclick=()=>{
         stop();
@@ -179,7 +179,7 @@
       cells.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')==='false'));stage.querySelector('.mask-hint').textContent=marked().length+' Felder ausgewählt';report('');});
       stage.querySelector('.mask-demo>div:last-child button').onclick=()=>{
         const a=marked(),matches=a.filter(i=>goal.includes(i)).length;
-        report(matches+' von 6 Feldern passen. '+(a.length>matches?'Entferne die Felder außerhalb der Zugfront.':''),matches===6&&a.length===6);
+        report(matches+' von 6 Feldern passen. '+(a.length>matches?'Entferne die Felder außerhalb der Zugfront.':''),matches===6&&a.length===6,matches!==6||a.length!==6);
       };
     },
     toggle(stage,data,report){
@@ -207,8 +207,8 @@
         b.setAttribute('aria-label',['Oben','Links','Unten','Rechts'][i]);
         b.onclick=()=>{
           const next=pos+[-3,-1,3,1][i];
-          if(next<0||next>8||i===1&&pos%3===0||i===3&&pos%3===2){report('Hier endet das Feld.');return;}
-          if(next===4){report('Hier steht die Kiste. Bleib auf dem äußeren Weg.');return;}
+          if(next<0||next>8||i===1&&pos%3===0||i===3&&pos%3===2){report('Hier endet das Feld.',false,true);return;}
+          if(next===4){report('Hier steht die Kiste. Bleib auf dem äußeren Weg.',false,true);return;}
           steps++;pos=next;draw();
           if(pos===8||steps===4)arrows.forEach(x=>x.disabled=true);
           report(pos===8?'Am Ziel.':steps===4?'Alle Züge verbraucht. Starte noch einmal.':'',pos===8);
@@ -233,6 +233,7 @@
     let active=0;
     function refresh(){
       const state=attempts[active];
+      RL.ui.mark(feedback,state.wrong?false:null);
       feedback.textContent=state.text;root.classList.toggle('solved',state.solved);
       buttons[active].querySelector('span').hidden=!state.solved;
       next.hidden=active!==0||!state.solved||!!attempts[1]?.solved;
@@ -248,7 +249,8 @@
         const stage=document.createElement('div');stage.className='mini-stage';
         const state=attempts[i]={stage,text:'',solved:false};
         space.replaceChildren(stage);
-        state.release=handlers[data.kind](stage,data,(message,solved=false)=>{
+        state.release=handlers[data.kind](stage,data,(message,solved=false,wrong=false)=>{
+          state.wrong=wrong;
           const celebrate=solved&&!state.solved;
           state.text=(solved?'✓ ':'')+message+(solved?' '+data.why:'');
           state.solved=solved;refresh();

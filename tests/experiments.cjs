@@ -10,7 +10,15 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
   await page.locator('.enlarge').click();
   assert(await page.locator('dialog[open] img').isVisible());
   await page.keyboard.press('Escape');
-  for(const answer of ['yes','no','no','yes','no']){
+  const deck=await page.evaluate(()=>RL.quizItems);
+  assert.equal(deck.length,20);
+  assert.equal(new Set(deck.map(x=>x.name)).size,20);
+  assert.equal(deck.filter(x=>x.ai).length,10);
+  assert.equal(deck.filter(x=>x.sound).length,4);
+  for(const [i,item] of deck.entries()){
+    const answer=item.ai?'yes':'no';
+    assert.equal(await page.evaluate(()=>RL.progress.has('quiz')),false);
+    assert.equal(await page.locator('.round-info span').last().innerText(),'Runde '+(i+1)+' von 20');
     if(await page.locator('.quiz-media img').count())await page.locator('.quiz-media img').evaluate(img=>img.decode());
     if(await page.locator('.quiz-media audio').count()){
       await page.locator('audio').evaluate(async sound=>{await sound.play();sound.pause();});
@@ -19,11 +27,20 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
     await page.locator('[data-guess-ai="'+answer+'"]').click();
     assert.match(await page.locator('.verdict').innerText(),/Richtig/);
     assert(await page.locator('.proof-link').isVisible());
+    assert.equal(await page.locator('.verdict').getAttribute('data-result'),'right');
+    assert.equal(await page.evaluate(()=>RL.progress.has('quiz')),i===19);
+    if(!item.ai)assert(await page.locator('.proof-link a').count());
     await click('next-round');
   }
-  assert.match(await page.locator('h1').innerText(),/5 von 5/);
+  assert.match(await page.locator('h1').innerText(),/20 von 20/);
+  assert.equal(await page.locator('[data-review]').count(),20);
+  await page.locator('[data-review="14"]').click();
+  assert.match(await text('next-round'),/Zur Auswertung/);
+  await click('next-round');
   await click('replay');
-  await page.locator('[data-guess-ai="no"]').click();
+  const again=await page.locator('.quiz-copy>p').innerText();
+  const wrongAnswer=deck.find(item=>item.question===again).ai?'no':'yes';
+  await page.locator('[data-guess-ai="'+wrongAnswer+'"]').click();
   assert.match(await page.locator('.verdict').innerText(),/daneben/);
   await go('bildstudio');
   await page.locator('[data-detail="0"]').waitFor();

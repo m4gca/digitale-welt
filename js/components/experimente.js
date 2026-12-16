@@ -79,7 +79,7 @@
         const last=round===passages.length-1;
         if(last)progress.finish('wortspiel');
         get('word-result').innerHTML=`<div class="distribution">${words.map((word,i)=>`<div><b>${word}</b><div class="meter"><i style="width:${counts[i]/sum*100}%"></i></div><b>${RL.percent(counts[i],sum)}</b></div>`).join('')}</div>
-        <p><strong>${index===best?'Treffer!':'„'+words[best]+'“ liegt vorn.'}</strong> ${why}</p>
+        <p data-result="${index===best?'right':'wrong'}"><strong>${index===best?'Treffer!':'„'+words[best]+'“ liegt vorn.'}</strong> ${why}</p>
         ${last?`<h3>${points} von ${passages.length} richtig getippt</h3>`:''}<button id="word-next">${last?'Noch mal spielen':'Nächster Satz'}</button>`;
         get('word-next').onclick=()=>{
           if(last){round=0;points=0;}else round++;

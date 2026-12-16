@@ -7,7 +7,7 @@
     heads.map(head=>'<th scope="col">'+head+'</th>').join('')+'</tr></thead><tbody>'+
     rows.map(([title,...cells])=>'<tr><th scope="row">'+title+'</th>'+cells.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+
     '</tbody></table></div>';
-  const report = text => { get('activity-status').textContent = text; };
+  const report = (text,correct) => {const node=get('activity-status'); RL.ui.mark(node,correct); node.textContent=text;};
   const dropdown = (id,label,answers) => '<div>'+select(id,label,answers)+'</div>';
   const indices = names => names.map((name,i)=>[String(i),name]);
   const defaultChoice = (id, value) => {
@@ -104,6 +104,7 @@
         feedback.setAttribute('role','status');
         field.onchange=()=>{
           const ok=field.value===answer;
+          RL.ui.mark(feedback,field.value ? ok : null);
           feedback.textContent=!field.value?'':(ok?'Passt. ':'Prüfe deine Wahl. ')+why;
           field.closest('section').classList.toggle('is-right',ok);
           if(ok)RL.celebrate(field);
@@ -111,13 +112,14 @@
         };
       });
       get('case-check').onclick=()=>{
-        let matched=0;
+        let matched=0, wrong=0;
         current.rows.forEach(([, ,answer,why],i)=>{
           const value=get('case-'+i).value;
-          if(value===answer) matched++;
+          if(value===answer) matched++;else if(value)wrong++;
+          RL.ui.mark(get('case-result-'+i),value ? value===answer : null);
           get('case-result-'+i).textContent=value ? (value===answer?'Passt. ':'Vergleiche mit der Beobachtung. ')+why : 'Wähle zuerst eine Zuordnung.';
         });
-        report(matched+' von '+current.rows.length+' Zuordnungen passen.');
+        report(matched+' von '+current.rows.length+' Zuordnungen passen.',wrong?false:matched===current.rows.length||null);
       };
     }
   };
@@ -175,7 +177,7 @@
         const value=get('rate-answer').value;
         if(!value){report('Wähle zuerst einen Vorschlag.');return;}
         get('separate').checked=true;refresh();
-        report(value==='test'?'Das macht sichtbar, ob das Modell für Einsätze bei Dämmerung taugt.':'Schau auf die getrennten Ergebnisse. Die Gesamtquote zeigt nicht, wie häufig in der Dämmerung Fehler auftreten.');
+        report(value==='test'?'Das macht sichtbar, ob das Modell für Einsätze bei Dämmerung taugt.':'Schau auf die getrennten Ergebnisse. Die Gesamtquote zeigt nicht, wie häufig in der Dämmerung Fehler auftreten.',value==='test');
       };
       refresh();
     }
@@ -217,7 +219,7 @@
         if(fields.some(field=>field.value==='')) {report('Wähle zuerst für jede Zeile einen Baustein.');return;}
         const tips=['Beschreibe klar, welche Situation du üben willst.','Lass dir eine Frage nach der anderen stellen, damit du frei antwortest.','Verwende echte Erlebnisse.','Gib das Stellenprofil als Bezugspunkt mit.'];
         report(fields.every(field=>field.value==='0')?'Damit kann der Chat einzelne Fragen stellen und deine eigenen Antworten besprechen.':
-          fields.map((field,i)=>field.value==='0'?'':tips[i]).filter(Boolean).join(' '));
+          fields.map((field,i)=>field.value==='0'?'':tips[i]).filter(Boolean).join(' '),fields.every(field=>field.value==='0'));
       };
       get('study-copy').onclick=()=>draft()?RL.copy(draft(),get('activity-status'),'lernhilfe.txt'):report('Wähle zuerst einen Baustein.');
     }
@@ -255,7 +257,7 @@
         const messages=[];
         if(unneeded)messages.push('Lass Kontaktdaten, Name und Zugangscode aus dieser Schreibaufgabe heraus.');
         if(!details)messages.push('Tätigkeit, Ergebnis und Lernpunkt geben der Zusammenfassung ihren Inhalt.');
-        report(messages.join(' ') || 'Die Anfrage enthält die drei Sachangaben, die der Text braucht.');
+        report(messages.join(' ') || 'Die Anfrage enthält die drei Sachangaben, die der Text braucht.',messages.length===0);
       };
       get('redact-copy').onclick=()=>draft()?RL.copy(draft(),get('activity-status'),'praktikumsnotiz.txt'):report('Wähle die Sachangaben aus.');
       refresh();
@@ -277,7 +279,7 @@
     bind: () => {
       get('draft-check').onclick=()=>{
         const disagreements=draftLines.filter(([line,approved],i)=>get('line-'+i).checked!==(line!==approved));
-        report(disagreements.length ? 'Es gibt '+disagreements.length+' Abweichungen zwischen deiner Markierung und der Vorlage. Vergleiche besonders die Anmeldung und die Kosten.' : 'Du hast genau die Sätze markiert, die unzutreffende Zusagen machen.');
+        report(disagreements.length ? 'Es gibt '+disagreements.length+' Abweichungen zwischen deiner Markierung und der Vorlage. Vergleiche besonders die Anmeldung und die Kosten.' : 'Du hast genau die Sätze markiert, die unzutreffende Zusagen machen.',!disagreements.length);
         get('corrected-draft').innerHTML=table('Abgleich mit der Vorlage',['Satz im Entwurf','Freigegebene Fassung','Warum'],
           draftLines.map(([line,approved,why])=>[line,approved,why]));
       };
@@ -354,7 +356,7 @@
           position=next;path.push(position);log.push(name+': Reihe '+(position[1]+1)+', Spalte '+(position[0]+1));
           if(sameCell(position,board.goal)){result='Ziel erreicht. Das Paket ist angekommen.';break;}
         }
-        paint(position,path);get('robot-log').innerHTML=log.map(line=>'<li>'+line+'</li>').join('');report(result);
+        paint(position,path);get('robot-log').innerHTML=log.map(line=>'<li>'+line+'</li>').join('');report(result,sameCell(position,board.goal));
       };
       refreshProgram();resetBoard();
     }
@@ -375,7 +377,7 @@
         const answers=['soft','steady','sense'];
         const feedback=['Der Greifer muss die Schachtel halten, ohne sie einzudrücken.','Ein fester Rahmen und passender Antrieb helfen bei wiederholbaren Bewegungen.','Eine fehlende Schachtel muss erkannt werden, damit der Greifbefehl ausbleibt.'];
         report(answers.every((answer,i)=>choices[i]===answer)?'Deine Ausstattung berücksichtigt die drei Anforderungen. Teste am Modell auch eine Schachtel, die schief liegt.':
-          feedback.filter((_,i)=>choices[i]!==answers[i]).join(' '));
+          feedback.filter((_,i)=>choices[i]!==answers[i]).join(' '),choices.every((value,i)=>value===answers[i]));
       };
     }
   };
@@ -449,7 +451,7 @@
       get('role-preview').onchange=show;
       get('permission-check').onclick=()=>{
         const unresolved=roles.filter(([, ,answer],i)=>fields[i].value!==answer);
-        report(unresolved.length?unresolved.map(([, , ,why])=>why).join(' '):'Die Rechte passen zu den drei Gruppen und Aufgaben.');
+        report(unresolved.length?unresolved.map(([, , ,why])=>why).join(' '):'Die Rechte passen zu den drei Gruppen und Aufgaben.',!unresolved.length);
       };
       show();
     }

@@ -8,11 +8,15 @@ Eine Katze rollt auf einem Skateboard durch die Halfpipe. Das Fell wirft einen S
 
 ![Die Startseite mit dem Quiz „Echt oder KI?“ und dem Einstieg in die Experimente](assets/readme/startseite.jpg)
 
-## Fünf Quizrunden und acht Experimente mit je zwei Versuchen
+## 20 Quizrunden und acht Experimente mit je zwei Versuchen
 
 ![Acht Experimente mit Bild, Musik, Sprache, Schule und Empfehlungen](assets/readme/experimente.jpg)
 
-Im Quiz **Echt oder KI?** wechseln sich Bilder, Texte und eine Tonaufnahme ab. Nach jedem Tipp zeigt die Auflösung, woher das Beispiel stammt und welchen Hinweis man überprüfen kann.
+Ein Fuchs im Waschsalon, eine erstaunlich bunte Aufnahme vom Anfang des 20. Jahrhunderts und ein Geräusch vom Mars. Im Quiz **Echt oder KI?** warten **10 Bilder, 6 Texte und 4 Hörbeispiele**. Nach jedem Tipp zeigt die Auflösung, woher das Beispiel stammt und welcher erste Eindruck täuschen kann.
+
+![Auswertung mit getrennten Treffern für Bilder, Hörbeispiele und Texte sowie der Übersicht aller 20 Runden](assets/readme/quiz.jpg)
+
+Jede Nummer in der Auswertung führt zurück zum eigenen Tipp, zur Erklärung und zur Herkunft des Beispiels. Ein Häkchen auf Grün markiert Treffer, ein Kreuz auf zartem Rot die übrigen Runden. „Neu mischen“ startet eine weitere Partie in zufälliger Reihenfolge.
 
 | Experiment | Erster Versuch | Zweiter Versuch |
 | --- | --- | --- |
@@ -81,7 +85,7 @@ Quizantworten, Texteingaben und selbst ausgewählte Bilder gehören nicht zum ge
 - Das Musikstudio setzt 27 Arrangements aus 63 eigens erzeugten Tonspuren zusammen. Web Audio synchronisiert die Spuren, steuert die Lautstärke und liefert die Daten für den Equalizer. Das [Python-Skript für die Musik](tools/musik.py) enthält die Komposition und Klangsynthese mit NumPy und FFmpeg.
 - Die Wortvorhersage nutzt je 20 beispielhafte Fortsetzungen. Die Feed-Simulation sortiert sechs Beiträge nach einer nachvollziehbaren Regel. Beide Beispiele vereinfachen die Arbeitsweise großer Modelle und Plattformen.
 
-Die modulare Fassung läuft als statische Website auf GitHub Pages. Kapitel und Aufgaben liegen in [js/content](js/content), die interaktiven Werkzeuge in [js/components](js/components) und die Gestaltung in [css](css). Der [Einzeldatei-Export](tests/export-standalone.py) bündelt Inhalte, Medien und Schriften zum Offline-Lernen. Die [Browsertests](tests/browser.cjs) prüfen 80 Ansichten der Pages-Fassung in acht Bildschirmformaten. Der [zusätzliche Test](tests/ausbau.cjs) löst alle neuen Einstiege und prüft jede Bild- und Musikkombination. Die [Tests der Zusatzversuche](tests/zusatz.cjs) spielen alle 21 neuen Runden und beide Feed-Aufträge durch.
+Die modulare Fassung läuft als statische Website auf GitHub Pages. Kapitel und Aufgaben liegen in [js/content](js/content), die interaktiven Werkzeuge in [js/components](js/components) und die Gestaltung in [css](css). Der [Einzeldatei-Export](tests/export-standalone.py) bündelt Inhalte, Medien und Schriften zum Offline-Lernen. Die [Browsertests](tests/browser.cjs) prüfen 80 Ansichten der Pages-Fassung in acht Bildschirmformaten. Der [zusätzliche Test](tests/ausbau.cjs) löst alle neuen Einstiege und prüft jede Bild- und Musikkombination. Die [Tests der Zusatzversuche](tests/zusatz.cjs) spielen alle 21 neuen Runden und beide Feed-Aufträge durch. Der [Quiztest](tests/quiz.cjs) prüft alle 20 Runden, die Medien, die Auswertung und die Rückmeldung bei einer korrigierten Antwort.
 
 ## Veröffentlichung
 
@@ -94,6 +98,8 @@ Die [Stationstests](tests/stationen.cjs) spielen alle 32 Aufträge durch und pr�
 ## Medien und fachliche Grundlagen
 
 Das Weltraumfoto *Earthrise* stammt von William Anders, [NASA, Apollo 8](https://www.nasa.gov/mission/apollo-8/). Die hörbar gemachten Messdaten stammen von [NASA und der University of Iowa](https://www.nasa.gov/missions/mms/nasa-listens-in-as-electrons-whistle-while-they-work/). Der Gedichtauszug steht in Christian Morgensterns [Die drei Spatzen](https://de.wikisource.org/wiki/Die_drei_Spatzen).
+
+Die [Quellen des Quiz](js/content/quiz.js) belegen unter anderem die historischen Fotos von Sergei Prokudin-Gorski und Wilson Bentley, die Bild- und Tonaufnahmen der Marsrover sowie die Textauszüge von Franz Kafka, Rainer Maria Rilke und aus Oskar Dähnhardts Sammlung. Der Fuchs im Waschsalon, das Tassenhaus und die Elster auf dem Markt sind eigens für das Quiz generierte Motive.
 
 Die Studioillustration, das Rucksackmotiv, die Skateboard-Szene, die acht Illustrationen, die Bildstudio-Varianten und die drei Lehrbilder der Praxisfälle sind KI-generiert. Die drei Sprachnachrichten sind frei erfundene Übungsfälle. Sie wurden vorab lokal mit [Piper und dem deutschen Sprachdatensatz Thorsten](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD) vertont. Das Sprachmodell wird beim Besuch der Website nicht geladen. Zum Stimmencheck gibt es [Hinweise der Polizeilichen Kriminalprävention](https://www.polizei-beratung.de/themen-und-tipps/sicher-handeln/onlinebetrug-maschen/deepfake-betrug/).
 

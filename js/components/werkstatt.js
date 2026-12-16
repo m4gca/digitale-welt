@@ -70,15 +70,18 @@
           const chosen=field.querySelector('input:checked');
           const response=field.querySelector('[data-workshop-feedback]');
           if(!chosen) {
+            RL.ui.mark(response);
             unanswered++;
             response.textContent='Wähle zu diesem Punkt eine Antwort.';
             return;
           }
           const index=Number(chosen.value);
           const question=current.questions[i];
+          RL.ui.mark(response,index===question.correct);
           if(index===question.correct) matched++;
           response.textContent=question.options[index][1];
         });
+        RL.ui.mark(status,matched+unanswered<fields.length?false:unanswered?null:true);
         status.textContent=matched+' von '+fields.length+' Entscheidungen passen zu den Unterlagen.'+
           (unanswered?' '+unanswered+' noch offen.':'');
       };

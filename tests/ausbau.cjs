@@ -17,7 +17,13 @@ module.exports=async function testNewContent({page,go,click,sections}){
     assert(await page.locator('audio').evaluate(async a=>{await a.play();a.pause();return a.duration>2;}));
     await press('[data-pick="'+(check+1)%3+'"]');
     assert(await page.locator('.check-line').isHidden());
-    await press('[data-pick="'+check+'"]');await press('[data-decide="'+answer+'"]');
+    assert.equal(await page.locator('.verify p').getAttribute('data-result'),'wrong');
+    await press('[data-pick="'+check+'"]');
+    assert.equal(await page.locator('.verify p').getAttribute('data-result'),'right');
+    assert(await page.locator('.check-line').isVisible());
+    await press('[data-decide="'+(answer+1)%3+'"]');
+    assert.equal(await page.locator('.check-line p').getAttribute('data-result'),'wrong');
+    await press('[data-decide="'+answer+'"]');
     await noOverflow('Stimmencheck');await press('.case-end button');
   }
   await go('lerncoach');

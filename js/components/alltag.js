@@ -43,9 +43,10 @@
       rows.forEach((row,j)=>row.setAttribute('aria-pressed',String(i===j)));
       label.textContent='Satz '+(i+1)+' · '+lines[i][0];
     }
-    rows.forEach((row,i)=>row.onclick=()=>{choose(i);feedback.textContent=done.has(i)?lines[i][2]:'';});
+    rows.forEach((row,i)=>row.onclick=()=>{choose(i);RL.ui.mark(feedback);feedback.textContent=done.has(i)?lines[i][2]:'';});
     panel.querySelectorAll('[data-pick]').forEach((b,i)=>b.onclick=()=>{
       const [,answer,why]=lines[index];
+      RL.ui.mark(feedback,answer===i);
       feedback.textContent='Satz '+(index+1)+(answer===i?' stimmt mit deiner Auswahl überein. ':' · Prüf noch einmal. ')+why;
       if(answer!==i)return;
       done.add(index);
@@ -66,10 +67,12 @@
     const actions=panel.querySelectorAll('[data-pick]');
     actions.forEach((b,i)=>b.onclick=()=>{
       actions.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+      RL.ui.mark(panel.querySelector('.verify p'),checks[i][2]);
       panel.querySelector('.verify p').textContent=checks[i][1];
       if(checks[i][2]){verdict.hidden=false;actions.forEach(x=>x.disabled=true);}
     });
     panel.querySelectorAll('[data-decide]').forEach((b,i)=>b.onclick=()=>{
+      RL.ui.mark(verdict.querySelector('p'),i===answer);
       verdict.querySelector('p').textContent=i===answer?why:'Was sagt die zweite Quelle über den Inhalt? Achte darauf, was sie wirklich bestätigt.';
       if(i===answer){
         verdict.querySelector('.actions').hidden=true;
@@ -90,6 +93,7 @@
       if(!solved)choices.forEach(x=>x.disabled=false);
     });
     choices.forEach((b,i)=>b.onclick=()=>{
+      RL.ui.mark(panel.querySelector('.verify p'),i===correct);
       panel.querySelector('.verify p').textContent=options[i][1];
       choices.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
       if(i===correct){solved=true;choices.forEach(x=>x.disabled=x!==b);finish('Selbst gelöst.');}
@@ -118,13 +122,16 @@
       if(RL.gentle()==='smooth'&&rows[0].animate)rows.forEach((row,i)=>{const y=old[i]-row.getBoundingClientRect().top;if(y)row.animate([{transform:'translateY('+y+'px)'},{transform:'none'}],{duration:270,easing:'ease-out'});});
       root.querySelector('.mission small').textContent='Auftrag '+(task+1)+' von 3';
       root.querySelector('.mission h2').textContent=tasks[task][0];
+      if(!passed)RL.ui.mark(result);
       if(!passed)result.textContent=w.every(x=>!x)?'Alle Clips haben null Punkte. Gib einem Signal mehr Gewicht.':'';
     }
     rows.forEach((row,i)=>row.querySelector('button').onclick=()=>{selected=i;refresh();rows[i].querySelector('button').focus({preventScroll:true});});
     weights.forEach(input=>input.oninput=refresh);
     next.onclick=()=>{
       if(passed){task=(task+1)%tasks.length;passed=false;weights.forEach((el,i)=>{el.disabled=false;el.value=[9,1,0][i]});next.textContent='Reihenfolge prüfen';refresh();return;}
-      if(!tasks[task][1](order)||order[0].score===0){result.textContent=['Erhöhe das Gewicht der Interessen.','Sind Sportclips doppelt vertreten? Gib den Interessen oder neuen Themen mehr Gewicht.','Teste ähnliche Werte für Sehzeit und Entdeckungen. Lass Interessen erst einmal auf null.'][task];return;}
+      const success=tasks[task][1](order)&&order[0].score>0;
+      RL.ui.mark(result,success);
+      if(!success){result.textContent=['Erhöhe das Gewicht der Interessen.','Sind Sportclips doppelt vertreten? Gib den Interessen oder neuen Themen mehr Gewicht.','Teste ähnliche Werte für Sehzeit und Entdeckungen. Lass Interessen erst einmal auf null.'][task];return;}
       passed=true;weights.forEach(el=>el.disabled=true);
       result.textContent=tasks[task][2];next.textContent=task===2?'Neu beginnen':'Nächster Auftrag →';
       if(task===2)progress.finish('ranking');else RL.celebrate(next);

@@ -11,6 +11,8 @@ PUBLIC = {
     "index.html", "404.html", "assets/github.svg", "CNAME", "robots.txt", "sitemap.xml", "assets/icon.svg",
     "assets/font/dm-sans.woff2", "assets/font/OFL.txt", "assets/readme/startseite.jpg",
     "assets/ton/tracks.js", "assets/ton/tracks-105.js", "assets/ton/tracks-120.js",
+    "assets/lab/abend.jpg", "assets/lab/feld.mp3", "assets/lab/gleis.jpg", "assets/lab/kristall.jpg",
+    "assets/lab/park.png", "assets/lab/wartebank.png", "assets/lab/markt.png",
     "assets/lab/atelier.png", "assets/lab/rucksack.png",
     "assets/lab/ansage0.mp3", "assets/lab/ansage1.mp3", "assets/lab/ansage2.mp3",
     "assets/lab/chorus.mp3", "assets/lab/skate.jpg", "assets/lab/erde.jpg",

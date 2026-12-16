@@ -93,12 +93,14 @@
     buttons.forEach((btn,i)=>btn.onclick=()=>{
       if(picked.has(i))picked.delete(i);
       else if(picked.size<2)picked.add(i);
-      else {status.textContent='Wähle einen Beleg wieder ab, um ihn auszutauschen.';return;}
+      else {RL.ui.mark(status);status.textContent='Wähle einen Beleg wieder ab, um ihn auszutauschen.';return;}
+      RL.ui.mark(status);
       btn.setAttribute('aria-pressed',String(picked.has(i)));status.textContent=picked.size+' von 2 ausgewählt';
     });
     slot.querySelector('[data-verify]').onclick=()=>{
       if(picked.size<2){status.textContent='Es fehlen noch '+(picked.size?'ein Beleg.':'zwei Belege.');return;}
       const [a,b]=[...picked].map(i=>sources[i]),bad=[a,b].find(item=>!item[2]);
+      RL.ui.mark(status,!bad&&a[2]!==b[2]);
       if(bad){status.textContent=bad[3];return;}
       if(a[2]===b[2]){status.textContent='Beide Texte gehen auf denselben Ursprung zurück. Suche eine eigene Messung oder Beobachtung.';return;}
       status.textContent=a[3]+' '+b[3];slot.querySelectorAll('button').forEach(b=>b.disabled=true);done(why);
@@ -128,6 +130,7 @@
     };
     next.querySelectorAll('[data-answer]').forEach((b,i)=>b.onclick=()=>{
       press(next.querySelectorAll('button'),i);
+      RL.ui.mark(next.querySelector('p'),i===correct);
       if(i!==correct){next.querySelector('p').textContent='Schau dir den Hinweis oben noch einmal an. Was ist in der neuen Aufgabe anders?';return;}
       next.querySelector('p').textContent='';next.querySelectorAll('button').forEach(x=>x.disabled=true);done(why);
     });
@@ -151,6 +154,7 @@
       pool.sort((a,b)=>b.active-a.active||b.score-a.score);
       list.innerHTML=pool.map(({name,img,views,likes,active,score},i)=>`<button class="secondary" data-clip="${i}" ${active?'':'disabled'}><strong>${active?i+1:'–'}</strong><img src="${asset(img+'.jpg')}" alt=""><span><b>${name}</b><small>${likes} Likes · ${number(views)} Aufrufe</small></span><em>${active?(rule?percent(score,1):likes+' ♥'):'entfällt'}</em></button>`).join('');
       list.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+        RL.ui.mark(status,rule===metric&&+slider.value===threshold&&i===0);
         if(rule!==metric){status.textContent='Prüfe, ob die Anzahl oder der Anteil der Likes gefragt ist.';return;}
         if((threshold===0&&+slider.value!==0)||threshold!==0&&+slider.value!==threshold){status.textContent=threshold?'Setze die Grenze genau auf '+threshold+' Aufrufe.':'Mit dem Regler auf null zählen alle Clips.';return;}
         if(i!==0){status.textContent='Welcher Clip steht nach deiner Regel ganz oben?';return;}

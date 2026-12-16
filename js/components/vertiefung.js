@@ -19,7 +19,7 @@
           const answer=root.querySelector('input:checked');
           if (!answer) return report('Wähle zuerst eine Antwort.');
           const index=Number(answer.value);
-          report((index===activity.correct?'Das passt. ':'Prüfe deine Wahl. ')+activity.options[index][1]);
+          report((index===activity.correct?'Das passt. ':'Prüfe deine Wahl. ')+activity.options[index][1],index===activity.correct);
         };
       }
     },
@@ -38,21 +38,23 @@
           notes[i].setAttribute('role','status');
           field.onchange=()=>{
             const right=field.value!==''&&Number(field.value)===correct;
+            RL.ui.mark(notes[i],field.value===''?null:right);
             notes[i].textContent=field.value===''?'':(right?'Passt. ':'Schau noch einmal hin. ')+reason;
             field.parentElement.classList.toggle('is-right',right);
             report('');
           };
         });
         root.querySelector('[data-depth-action="check"]').onclick=()=>{
-          let hits=0;
+          let hits=0,wrong=0;
           activity.rows.forEach(([,correct,reason],i)=>{
             const value=fields[i].value;
+            RL.ui.mark(notes[i],value===''?null:Number(value)===correct);
             if(value==='') {notes[i].textContent='Hier fehlt noch eine Auswahl.';return;}
             const pass=Number(value)===correct;
-            if(pass) hits++;
+            if(pass) hits++;else wrong++;
             notes[i].textContent=(pass?'Passt. ':'Vorschlag: '+activity.options[correct]+'. ')+reason;
           });
-          report(hits+' von '+activity.rows.length+' Zuordnungen passen.');
+          report(hits+' von '+activity.rows.length+' Zuordnungen passen.',wrong?false:hits===activity.rows.length||null);
         };
       }
     },
@@ -108,7 +110,7 @@
         };
         root.querySelector('[data-depth-action="check"]').onclick=()=>{
           const first=sequence.findIndex((value,i)=>value!==i);
-          report(first===-1?'Der Ablauf passt. '+activity.why:'Prüfe Platz '+(first+1)+'. Dort gehört „'+activity.steps[first]+'“ hin.');
+          report(first===-1?'Der Ablauf passt. '+activity.why:'Prüfe Platz '+(first+1)+'. Dort gehört „'+activity.steps[first]+'“ hin.',first===-1);
         };
         show();
       }
@@ -125,7 +127,7 @@
           if(values.some(value=>!/^-?\d+(?:\.\d+)?$/.test(value))) return report('Gib zu jedem Feld eine Zahl ein. Du kannst Komma oder Punkt verwenden.');
           const hits=activity.fields.filter(([,answer],i)=>Math.abs(Number(values[i])-answer)<0.001).length;
           const expected=activity.fields.map(([label,value])=>label+': '+value.toLocaleString('de-DE')).join(' · ');
-          report(hits+' von '+values.length+' Werten passen. '+expected+'. '+activity.why);
+          report(hits+' von '+values.length+' Werten passen. '+expected+'. '+activity.why,hits===values.length);
         };
       }
     },
@@ -142,7 +144,7 @@
           if(marks.every(mark=>mark.getAttribute('aria-pressed')==='false')) return report('Markiere zuerst die passenden Stellen.');
           const right=activity.phrases.every(([,target],i)=>(marks[i].getAttribute('aria-pressed')==='true')===target);
           const target=activity.phrases.filter(([,highlight])=>highlight).map(([text])=>'„'+text+'“').join(', ');
-          report(right?'Passend markiert. '+activity.why:'Schau noch einmal auf '+target+'. '+activity.why);
+          report(right?'Passend markiert. '+activity.why:'Schau noch einmal auf '+target+'. '+activity.why,right);
         };
       }
     },
@@ -192,7 +194,7 @@
 
   RL.depth.bindActivity = function(root,activity) {
     const target=root.querySelector('[data-depth-result]');
-    formats[activity.type].bind?.(root,activity,text=>{target.textContent=text;});
+    formats[activity.type].bind?.(root,activity,(text,correct)=>{RL.ui.mark(target,correct);target.textContent=text;});
   };
 
   RL.depth.render = function(entry) {
