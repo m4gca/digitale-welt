@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://digitale-welt.app/sitemap.xml

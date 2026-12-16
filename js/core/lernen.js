@@ -51,17 +51,9 @@
     auftraege:['flag','Projektprofi','Für den Flohmarkt sind 28 Stände bestätigt. Sechs weitere stehen auf der Warteliste. Was schreibst du?',['34 feste Stände','28 bestätigte Stände'],1,'Die Warteliste enthält Interessierte. Ob sie tatsächlich einen Platz bekommen, ist noch offen.']
   };
 
-  const key = 'digitale-welt:fortschritt:1';
   const allTasks = RL.topics.flatMap(t=>t.entries.map(e=>t.id+'/'+e.id));
-  const units = [...allTasks,...RL.labs.map(l=>l.id),'quiz'];
-  let available = true;
-  function read() {
-    try {
-      const list = JSON.parse(localStorage.getItem(key) || '[]');
-      return new Set(Array.isArray(list) ? list.filter(id=>units.includes(id)) : []);
-    } catch { available=false; return new Set(); }
-  }
-  let done = read();
+  const units = [...allTasks,...RL.topics.map(t=>'station/'+t.id),...RL.labs.map(l=>l.id),'quiz'];
+  const done = RL.storage.done;
   const topicCount = topic => topic.entries.filter(e=>done.has(topic.id+'/'+e.id)).length;
   function awards() {
     return [
@@ -78,14 +70,12 @@
     link.setAttribute('aria-label',`Fortschritt: ${done.size} von ${units.length}. Abzeichen ansehen`);
     document.querySelectorAll('[data-count]').forEach(el=>el.textContent=done.size+' von '+units.length);
     document.querySelectorAll('[data-completed]').forEach(el=>el.hidden=!done.has(el.dataset.completed));
-    document.querySelectorAll('[data-local-warning]').forEach(el=>el.hidden=available);
   }
   function finish(id) {
     if (done.has(id)||!units.includes(id)) return;
-    if (available) read().forEach(x=>done.add(x));
     const before=awards().filter(x=>x.earned).map(x=>x.id);
     done.add(id);
-    try {localStorage.setItem(key,JSON.stringify([...done]));} catch {available=false;}
+    RL.storage.save();
     update();
     const prize=awards().find(x=>x.earned&&!before.includes(x.id));
     RL.celebrate?.(document.getElementById('progress-link'));
@@ -95,8 +85,5 @@
     clearTimeout(finish.timer);
     finish.timer=setTimeout(()=>toast.hidden=true,2650);
   }
-  window.addEventListener('storage',event=>{
-    if(event.key===key||event.key===null) {done=read();update();}
-  });
-  RL.progress={finish,topicCount,awards,update,has:id=>done.has(id)};
+  RL.progress={units,finish,topicCount,awards,update,has:id=>done.has(id)};
 })();

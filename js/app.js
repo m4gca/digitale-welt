@@ -31,7 +31,7 @@
     return '<div class="hub"><h1>Alle Themen</h1>'+RL.hub.directory()+'</div>';
   }
   function experiments() {
-    return '<div class="hub"><h1>Experimente</h1>'+RL.hub.cards()+'<a class="challenge-link" href="#start">'+RL.icon('bolt')+' Echt oder KI? · Zum Einstiegsquiz</a></div>';
+    return '<div class="hub"><h1>Experimente</h1>'+RL.hub.cards()+RL.station.directory()+'<a class="challenge-link" href="#start">'+RL.icon('bolt')+' Echt oder KI? · Zum Einstiegsquiz</a></div>';
   }
   function stepLink(item, direction, unit, compact = false) {
     const arrow = direction === 'prev' ? '←' : '→';
@@ -56,7 +56,7 @@
     const before = topicDestination(topics[position-1]);
     const after = topicDestination(topics[position+1]);
     return '<article class="hub chapter-page"><p class="crumb"><a href="#themen">Alle Themen</a> / '+topic.label+'</p><h1>'+topic.title+'</h1>'+
-      RL.hub.chapterIntro(topic)+'<section class="chapter-list"><div class="section-title"><h2>Deine Aufgaben</h2><span>'+RL.progress.topicCount(topic)+' von '+topic.entries.length+' erledigt</span></div>'+topicRows(topic)+'</section>'+
+      RL.station.stage(topic)+RL.hub.chapterIntro(topic)+'<section class="chapter-list"><div class="section-title"><h2>Deine Aufgaben</h2><span>'+RL.progress.topicCount(topic)+' von '+topic.entries.length+' erledigt</span></div>'+topicRows(topic)+'</section>'+
       stepNavigation(before || {href:'#themen',title:'Alle Themen'},after || {href:'#themen',title:'Alle Themen'},'Thema')+'</article>';
   }
   function sourceLinks(ids) {
@@ -86,12 +86,13 @@
   }
   function pocket() {
     const items = RL.saved.items;
-    return '<div class="plain-page"><h1>Werkzeugkasten</h1><p>Hier findest du gemerkte Prüfschritte. Du kannst sie in diesem Browser wieder öffnen oder als Textdatei mitnehmen.</p>'+
-      (items.length ? '<ul class="pocket-items">'+items.map(([id,item])=>'<li><div><h2>'+RL.escape(item.title)+'</h2><p>'+RL.escape(item.text)+'</p><a href="#'+RL.escape(item.route)+'">Zur Aufgabe</a></div><button class="secondary" data-remove="'+RL.escape(id)+'">Entfernen</button></li>').join('')+'</ul><button id="export-pocket">Werkzeugkasten herunterladen</button>' : '<div class="empty"><p>Du hast noch keinen Prüfschritt gemerkt. Du findest die Funktion zum Beispiel nach einem Bildvergleich.</p><a href="#bilder/bildpaar">Zum Bildvergleich</a></div>')+
-      (RL.saved.available?'':'<p>Speichern ist in diesem Browser gerade gesperrt. Lade den Werkzeugkasten herunter, bevor du die Seite schließt.</p>')+'</div>';
+    return '<div class="plain-page"><h1>Werkzeugkasten</h1><p>Hier findest du deine gemerkten Prüfschritte. Du kannst sie als Textdatei mitnehmen.</p>'+
+      (items.length ? '<ul class="pocket-items">'+items.map(([id,item])=>'<li><div><h2>'+RL.escape(item.title)+'</h2><p>'+RL.escape(item.text)+'</p><a href="#'+RL.escape(id)+'">Zur Aufgabe</a></div><button class="secondary" data-remove="'+RL.escape(id)+'">Entfernen</button></li>').join('')+'</ul><button id="export-pocket">Werkzeugkasten herunterladen</button>' : '<div class="empty"><p>Du hast noch keinen Prüfschritt gemerkt. Du findest die Funktion zum Beispiel nach einem Bildvergleich.</p><a href="#bilder/bildpaar">Zum Bildvergleich</a></div>')+
+      RL.saveChoice()+'</div>';
   }
   function glossary() {
     const examples={Prompt:'bildstudio',Seed:'bilder/bildpaar',Diffusion:'bilder/rauschen',Rauschen:'bilder/rauschen',Maske:'bearbeiten/maske',Inpainting:'bearbeiten/maske',Token:'wortspiel',Feed:'feed',Filterblase:'feed',Tonspur:'musikstudio',BPM:'musikstudio',Trainingsdaten:'ki/lernen',Klassifikation:'ki/alltag',Sensor:'technik/sensor',Aktor:'technik/bauteile',Berechtigung:'arbeit/rechte',Halluzination:'fakten/chat','Dark Pattern':'online/kasse',Voreinstellung:'online/zustimmung'};
+    for(const [id,spec] of Object.entries(RL.stations))examples[spec[2]]=id;
     return '<div class="plain-page glossary-page"><h1>Begriffe nachschlagen</h1><label class="find-term">'+RL.icon('search')+'<input type="search" id="term" placeholder="Wort suchen" aria-label="Begriffe und Erklärungen durchsuchen"></label><p role="status" id="term-status"></p><dl class="glossary">'+[...RL.glossary].sort(([a],[b])=>a.localeCompare(b,'de')).map(([name,definition])=>'<div><dt>'+name+'</dt><dd>'+definition+(examples[name]?'<a href="#'+examples[name]+'" aria-label="Beispiel für '+name+'">Zum Beispiel '+RL.icon('right')+'</a>':'')+'</dd></div>').join('')+'</dl></div>';
   }
   function bindGlossary(){
@@ -110,31 +111,31 @@
   }
   function sources() {
     const groups = [
-      ['Experimente und Mediennachweise',['tokens','recs','deepfake','piper','earthrise','chorus','spatzen']],
+      ['Technik zum Ausprobieren',['threshold','context','abtest','median','ocr','bildlogik']],
+      ['Experimente und Mediennachweise',['tokens','sampling','recs','deepfake','pitch','sequencer','piper','earthrise','chorus','spatzen']],
       ['KI verstehen und nutzen',['oecd','dartmouth','training','bias','classification-metrics','bsi']],
       ['Technik, Robotik und Berufe',['ifr','mechatronik','automation','bibb','iab']],
       ['Bilder und Musik',['ddpm','ldm','ddim','seed','edit','img','music']],
       ['Quellenprüfung und manipulative Gestaltung',['blm','hall','vz','types','edpb']]
     ];
     return '<div class="plain-page"><h1>Quellen</h1><p>Die Fälle und Belege in den Übungsaufgaben sind erfunden. Hier findest du Fachtexte und die Originalquellen zum Einstiegsquiz.</p>'+groups.map(([title,ids])=>'<section><h2>'+title+'</h2><ul class="source-list">'+sourceLinks(ids)+'</ul></section>').join('')+
-      '<section><h2>Deine Daten</h2><p>Aufgabenstand, Abzeichen und gemerkte Prüfschritte bleiben in deinem Browser. Beim Öffnen externer Quellen wechselst du auf die Website des jeweiligen Anbieters.</p></section></div>';
+      '</div>';
   }
   function bindSaved(route) {
-    main.querySelectorAll('[data-note-title]').forEach(button=>{
-      const id=route+'-'+button.dataset.noteTitle;
+    main.querySelectorAll('[data-note]').forEach(button=>{
+      const id=route;
       const sync=()=>{
-        button.textContent=RL.saved.has(id)?'Im Werkzeugkasten gespeichert':'In den Werkzeugkasten legen';
+        button.textContent=RL.saved.has(id)?'Im Werkzeugkasten gemerkt':'In den Werkzeugkasten legen';
         button.setAttribute('aria-pressed',String(RL.saved.has(id)));
       };
       button.onclick=()=>{
-        if(RL.saved.has(id))RL.saved.remove(id);
-        else RL.saved.set(id,{title:button.dataset.noteTitle,text:button.dataset.note,route});
+        RL.saved.toggle(id);
         sync();
       };
       sync();
     });
     main.querySelectorAll('[data-remove]').forEach(button=>button.onclick=()=>{
-      RL.saved.remove(button.dataset.remove);
+      RL.saved.toggle(button.dataset.remove);
       render(true);
     });
     get('export-pocket')?.addEventListener('click',()=>RL.download('werkzeugkasten.txt',RL.saved.items.map(([,item])=>item.title+'\n'+item.text).join('\n\n')));
@@ -143,7 +144,7 @@
     dispose();dispose=()=>{};
     get('reward').hidden=true;
     const raw = location.hash.slice(1) || 'start';
-    const route = aliases[raw] || raw;
+    const route = Object.hasOwn(aliases,raw) ? aliases[raw] : (/^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(raw) ? raw : 'start');
     const [group,sub] = route.split('/');
     const topic = topics.find(item=>item.id===group);
     const entry = entries.find(item=>item.id===sub&&item.topic.id===group);
@@ -165,10 +166,11 @@
     } else if(topic) {
       main.innerHTML=chapter(topic);
       RL.hub.bindChapter(topic);
+      dispose=RL.station.start(topic);
       label=topic.label;
     } else if(lab) {
       main.innerHTML=RL.labPage(lab);
-      dispose=RL.experiments[group](get('lab'))||(()=>{});
+      dispose=RL.runLab(group,sub==='plus');
       label=lab.title;
     } else if(Object.hasOwn(pages,group)) {
       main.innerHTML=pages[group]();
@@ -178,7 +180,7 @@
       main.innerHTML=RL.hub.home();
       dispose=RL.hub.quiz();
     }
-    document.title = label===siteName ? siteName : label+' · '+siteName;
+    document.title = label===siteName ? 'Digitale Welt – KI und Medien ausprobieren' : label+' · '+siteName;
     navigation(topic?'themen':lab?'experimente':group);
     bindSaved(route);
     main.dataset.route = route;
@@ -188,6 +190,25 @@
   document.querySelector('.skip').onclick=event=>{event.preventDefault();main.focus();main.scrollIntoView();};
   window.addEventListener('hashchange',()=>render(true));
   document.addEventListener('saved-change',savedCount);
+  RL.storage.init(()=>{
+    savedCount();
+    RL.progress.update();
+    if(document.getElementById('keep-progress')) render();
+  });
+  document.addEventListener('click',event=>{
+    if(event.target.closest('#skip-cookie')){
+      const row=event.target.parentElement;
+      row.previousElementSibling.textContent='Du lernst ohne Cookie. Du kannst deine Wahl hier jederzeit ändern.';
+      event.target.hidden=true;
+      get('keep-progress').focus({preventScroll:true});
+      return;
+    }
+    if(!event.target.closest('#keep-progress')) return;
+    RL.storage.toggle();
+    render();
+    document.getElementById('keep-progress')?.focus({preventScroll:true});
+  });
   savedCount();
+  RL.progress.update();
   render();
 })();

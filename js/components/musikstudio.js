@@ -84,6 +84,7 @@
       bars.forEach(b=>b.style.height='10%');
       listen.innerHTML=icon('play')+' Abspielen';
     }
+    root.addEventListener('lab-pause',()=>{if(playing){silence();draw();}});
     const frequency=new Uint8Array(128);
     function tick(){
       if(!playing)return;
@@ -96,7 +97,7 @@
       drawId=requestAnimationFrame(tick);
     }
     function play(){
-      if(disposed||!buffers.length||playing||active)return;
+      if(disposed||!buffers.length||playing||active||root.closest('[hidden]'))return;
       if(offset>=length-.01)offset=0;
       const start=context.currentTime+.03;
       origin=start-offset;
@@ -161,7 +162,7 @@
           controls(false);
           status.textContent='Dein Mix ist fertig. Tippe auf einen Spurnamen, um die Spur stummzuschalten.';
           RL.progress.finish('musikstudio');
-          play();
+          if (!root.closest("[hidden]")) play();
         }
         composeFrame(begin);
       } catch {

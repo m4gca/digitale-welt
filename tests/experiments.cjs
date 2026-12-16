@@ -95,11 +95,12 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
   await click('mix');assert.match(await text('feed-count'),/^6 /);
   await click('mix');assert.match(await text('feed-count'),/^3 /);
   await click('feed-reset');assert.equal(await text('like-count'),'0 / 3');
-  await go('fortschritt');await page.reload();
+  await go('fortschritt');
+  assert.equal(await byId('keep-progress').count(),page.url().startsWith('file:')?0:1);
   await byId('main').locator('.award').first().waitFor();
   assert.equal(await page.locator('.award.earned').count(),5);
   assert.equal(await page.locator('.award').count(),19);
-  assert.equal(await page.locator('[data-count]').innerText(),'5 von 56');
+  assert.equal(await page.locator('[data-count]').innerText(),'5 von 66');
   for(const [group] of sections){
     await go(group);
     await page.locator('[data-chapter-answer]').first().click();
@@ -118,6 +119,6 @@ module.exports=async function checkExperiments({page,go,step,click,text,byId,sec
     await go(sections[0][0]+'/'+id);await step('abschluss');await click('mark-done');
   }
   await go('fortschritt');assert.equal(await page.locator('.award.earned').count(),6);
-  assert.equal(await page.locator('[data-count]').innerText(),(5+sections[0][1].length)+' von 56');
+  assert.equal(await page.locator('[data-count]').innerText(),(5+sections[0][1].length)+' von 66');
   console.log('PASS: Quiz, 8 Bildvarianten, 8 Mixe, Tonspuren, Wortspiel, Feed, 10 Einstiege, Eingaben, Fortschritt und Abzeichen.');
 };

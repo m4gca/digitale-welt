@@ -57,7 +57,7 @@
   );
 
   RL.sources.push(
-    {id:'oecd',title:'OECD: Was ist ein KI-System?',url:'https://www.oecd.org/en/publications/explanatory-memorandum-on-the-updated-oecd-definition-of-an-ai-system_623da898-en.html'},
+    {id:'oecd',title:'OECD: Was ist ein KI-System? (PDF, Englisch)',url:'https://www.oecd.org/content/dam/oecd/en/publications/reports/2024/03/explanatory-memorandum-on-the-updated-oecd-definition-of-an-ai-system_3c815e51/623da898-en.pdf'},
     {id:'dartmouth',title:'Dartmouth: Die Konferenz von 1956',url:'https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth'},
     {id:'training',title:'Google Machine Learning Crash Course: Trainings- und Testdaten',url:'https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets'},
     {id:'bias',title:'Google Machine Learning Crash Course: Verzerrungen erkennen',url:'https://developers.google.com/machine-learning/crash-course/fairness/identifying-bias'},

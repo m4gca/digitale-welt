@@ -1,6 +1,6 @@
 """Optional convenience export; the modular source works without this step."""
 from pathlib import Path
-import base64, json, re, sys
+import base64, hashlib, json, re, sys
 root = Path(__file__).resolve().parents[1]
 target = Path(sys.argv[1]) if len(sys.argv)>1 else root.parent / 'Digitale-Welt.html'
 html = (root/'index.html').read_text()
@@ -16,7 +16,7 @@ images = {
 }
 lab = {}
 for path in sorted((root / 'assets/lab').iterdir()):
-    mime = {'.mp3': 'audio/mpeg', '.jpg': 'image/jpeg'}.get(path.suffix)
+    mime = {'.png':'image/png', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg'}.get(path.suffix)
     if mime:
         lab[path.name] = 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode()
 scripts.insert(0, '<script>window.RL = ' + json.dumps({'workshopAssets':images, 'labAssets':lab}) + ';</script>')
@@ -26,19 +26,15 @@ html = html.replace('</head>', '<!-- DM Sans\n'+(root/'assets/font/OFL.txt').rea
 html = html.replace('</body>','\n'+'\n'.join(scripts)+'\n</body>')
 icon='data:image/svg+xml;base64,'+base64.b64encode((root/'assets/icon.svg').read_bytes()).decode()
 html=html.replace('href="assets/icon.svg"','href="'+icon+'"')
-for name in ['grundlagen.pdf','loesungshinweise.pdf']:
-    data='data:application/pdf;base64,'+base64.b64encode((root/'assets/material'/name).read_bytes()).decode()
-    html=html.replace('assets/material/'+name,data)
-# Convert embedded PDFs into local Blob links at click time. Browsers block
-# top-level navigation to data URLs, while Blob PDFs remain usable offline.
-bootstrap = '''<script>
-document.addEventListener('click',function(event){
-  const link=event.target.closest('a[href^="data:application/pdf;base64,"]');
-  if(!link)return;
-  const bytes=Uint8Array.from(atob(link.getAttribute('href').split(',')[1]),c=>c.charCodeAt(0));
-  link.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
-});
-</script>'''
-html=html.replace('</body>',bootstrap+'\n</body>')
+mark=base64.b64encode((root/'assets/github.svg').read_bytes()).decode()
+html=html.replace('src="assets/github.svg"','src="data:image/svg+xml;base64,'+mark+'"')
+# Authorize only the bundled scripts, without unsafe-inline or a server.
+hashes = []
+for script in scripts:
+    body = script[len('<script>'):-len('</script>')]
+    digest = hashlib.sha256(body.encode('utf-8')).digest()
+    hashes.append("'sha256-" + base64.b64encode(digest).decode() + "'")
+html = html.replace("script-src 'self';", "script-src " + ' '.join(hashes) + ";", 1)
+assert 'assets/material/' not in html and 'data:application/pdf;' not in html
 target.write_text(html)
 print(target)

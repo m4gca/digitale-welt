@@ -39,18 +39,22 @@ module.exports=async function testNewContent({page,go,click,sections}){
   console.log('PASS: 4 neue Experimente mit je 3 Fällen, alle Audios und Rundung.');
   for(const [group,entries] of sections)for(const id of entries){
     await go(group+'/'+id);
-    const result=await page.evaluate(id=>{
-      const data=RL.starts[id],root=document.querySelector('.mini-preview');
+    for(const variant of [0,1]){
+    const result=await page.evaluate(([id,variant])=>{
+      const data=(variant?RL.moreStarts:RL.starts)[id],root=document.querySelector('.mini-preview');
+      root.querySelectorAll('[data-example-case]')[variant].click();
       const all=s=>[...root.querySelectorAll(s)];
       const hit=s=>root.querySelector(s).click();
       const set=n=>{const el=root.querySelector('input');el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));};
       switch(data.kind){
+        case 'budget':data.items.forEach(([, ,selected],i)=>{if(selected)hit('[data-extra="'+i+'"]');});hit('[data-budget]');break;
+        case 'pair':data.turns.forEach(([, ,value])=>hit('[data-mini="'+value+'"]'));break;
         case 'sort':data.items.forEach(([,bin],i)=>{hit('[data-tile="'+i+'"]');hit('[data-bin="'+bin+'"]');});break;
         case 'spot':data.lines.forEach(([,bad],i)=>{if(bad)hit('[data-mini="'+i+'"]');});break;
         case 'chain':data.items.forEach((_,i)=>hit('[data-mini="'+i+'"]'));break;
         case 'scale':set(Array.from({length:data.max+1},(_,i)=>i).find(data.test));break;
         case 'wipe':set(23);hit('[data-mini="'+data.correct+'"]');break;
-        case 'mask':[7,8,13,14,19,20].forEach(i=>all('[aria-pressed]')[i].click());hit('.mask-demo>div:last-child button');break;
+        case 'mask':[7,8,13,14,19,20].forEach(i=>all('.mask-demo [aria-pressed]')[i].click());hit('.mask-demo>div:last-child button');break;
         case 'path':[3,3,2,2].forEach(i=>hit('[data-mini="'+i+'"]'));break;
         case 'rhythm':data.goal.forEach((v,i)=>{if(v!==data.initial[i])all('.pulses button')[i].click();});hit('[data-test]');break;
         case 'toggle':all('input').forEach(x=>x.click());break;
@@ -59,8 +63,9 @@ module.exports=async function testNewContent({page,go,click,sections}){
       const message=root.querySelector('.mini-feedback').textContent;
       hit('.mini-top button');
       return result&&!root.classList.contains('solved')?'ok':message+' / '+document.documentElement.scrollWidth;
-    },id);
-    assert.equal(result,'ok',group+'/'+id);
+    },[id,variant]);
+    assert.equal(result,'ok',group+'/'+id+' Beispiel '+(variant+1));
+    }
   }
   await page.setViewportSize({width:1280,height:890});
   await go('ki/alltag');
@@ -69,7 +74,7 @@ module.exports=async function testNewContent({page,go,click,sections}){
   await page.locator('[data-tile="1"]').press('Enter');
   await page.locator('[data-bin="1"]').press('Enter');
   assert(await page.locator('[data-tile="1"]').isHidden());
-  console.log('PASS: 47 neue Einstiege gelöst und neu gestartet, Drag & Drop und Tastatur.');
+  console.log('PASS: 94 interaktive Beispiele gelöst und neu gestartet, Drag & Drop und Tastatur.');
   await go('bildstudio');
   await page.locator('[data-detail="0"]').waitFor();
   await click('hold-image');

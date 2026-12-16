@@ -13,6 +13,8 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const errors = [];
     const external = [];
     page.on('pageerror',error=>errors.push(error.message));
+    page.on('console',message=>{if(message.type()==='error')errors.push(message.text().slice(0,200));});
+    page.on('response',response=>{if(response.status()>=400)errors.push(response.status()+' '+response.url().slice(0,150));});
     page.on('request',req=>{
       const url=req.url();
       if(/^https?:/.test(url)&&new URL(url).origin!==new URL(site).origin)external.push(url);
@@ -32,6 +34,10 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const sections=await page.evaluate(()=>RL.topics.map(topic=>[topic.id,topic.entries.map(entry=>entry.id)]));
     assert.equal(sections.length,10);
     assert.equal(sections.flatMap(([,ids])=>ids).length,47);
+    if(process.env.ONLY_PLUS){
+      await require('./zusatz.cjs')({page,go,click,sections});
+      assert.deepEqual(errors,[]);assert.deepEqual(external,[]);return;
+    }
     if(process.env.ONLY_NEW){
       await require('./ausbau.cjs')({page,go,click,sections});
       assert.deepEqual(errors,[]);assert.deepEqual(external,[]);return;
@@ -53,7 +59,8 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.deepEqual(checkpoints.sort(),Object.keys(depth).sort());
     for (const [,ids] of sections) assert.equal(ids.filter(id=>Object.hasOwn(workshops,id)).length,1);
     assert(Object.values(workshops).every(item=>item.documents.length>=3 && item.questions.length===3 && item.solution));
-    const routes=['start','experimente','bildstudio','musikstudio','wortspiel','feed','fortschritt','stimmen','quellencheck','lerncoach','ranking',...sections.flatMap(([group,ids])=>[group,...ids.map(id=>group+'/'+id)]),'themen','werkzeugkasten','begriffe','quellen'];
+    const routes=['start','experimente','bildstudio','musikstudio','wortspiel','feed','fortschritt','stimmen','quellencheck','lerncoach','ranking',...await page.evaluate(()=>RL.labs.map(l=>l.id+'/plus')),...sections.flatMap(([group,ids])=>[group,...ids.map(id=>group+'/'+id)]),'themen','werkzeugkasten','begriffe','quellen'];
+
     await shot('digitale-welt-start');
     const sizes = [[1920,1080],[1600,686],[1280,720],[1024,768],[820,1180],[390,844],[844,390],[320,740]];
     for(const [width,height] of sizes){
@@ -61,7 +68,8 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       for(const route of routes){
         await go(route);
         const info=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.querySelector('main').innerText,document.querySelectorAll('.depth-activity').length,document.querySelectorAll('.counter-case').length,!!document.querySelector('#werkstatt'),document.querySelectorAll('#aufgabe .howto li').length,document.querySelectorAll('#aufgabe .task-review').length]);
-        if(route.includes('/')) {
+        if(route.includes('/')&&!route.endsWith('/plus')) {
+          assert(await page.evaluate(route=>RL.tools.has(route)===!!document.querySelector('[data-note]'),route),route+' Werkzeugkasten');
           assert(await page.locator('.mini-preview').isVisible(),route);
           const broken=await page.evaluate(()=>{
             const tabs=[...document.querySelectorAll('.task-sections button')];
@@ -140,7 +148,9 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     if(!await page.locator('.save').isVisible())await step('wissen');
     await page.locator('.save').click();
     await go('werkzeugkasten');assert.match(await page.locator('main').innerText(),/Bildvariante nachstellen/);
-    await page.reload();assert.match(await page.locator('main').innerText(),/Bildvariante nachstellen/);
+    assert.equal(await page.evaluate(()=>localStorage.length),0);
+    await go('fortschritt');await go('werkzeugkasten');
+    assert.match(await page.locator('main').innerText(),/Bildvariante nachstellen/);
     const bag=page.waitForEvent('download');await click('export-pocket');assert.equal((await bag).suggestedFilename(),'werkzeugkasten.txt');
     await page.locator('[data-remove]').click();assert.match(await page.locator('main').innerText(),/noch keinen Prüfschritt/);
     await go('bilder/rauschen');await byId('step').fill('24');assert.equal(await text('frame-caption'),'Erzeugtes Motiv');
@@ -320,7 +330,9 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.emulateMedia({reducedMotion:'no-preference'});
     await require('./experiments.cjs')({page,go,step,click,text,byId,sections});
     await require('./ausbau.cjs')({page,go,click,sections});
+    await require('./zusatz.cjs')({page,go,click,sections});
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+    assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
     const fallback=await context.newPage();
     await fallback.goto(site+'#editing');
     await fallback.waitForFunction(()=>document.querySelector('main').dataset.route==='bearbeiten/maske');

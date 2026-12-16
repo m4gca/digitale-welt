@@ -22,3 +22,8 @@ RL.sources.push(
   {id:'chorus',title:'NASA und University of Iowa · Chorus, Messdaten der Van-Allen-Sonden',url:'https://www.nasa.gov/missions/mms/nasa-listens-in-as-electrons-whistle-while-they-work/'},
   {id:'spatzen',title:'Christian Morgenstern · Die drei Spatzen, in Klein Irmchen, 1921',url:'https://de.wikisource.org/wiki/Die_drei_Spatzen'}
 );
+RL.sources.push(
+  {id:'sampling',title:'Hugging Face · Temperatur und Zufall bei der Wortauswahl',url:'https://huggingface.co/docs/transformers/v4.52.2/en/internal/generation_utils'},
+  {id:'pitch',title:'MDN · Abspieltempo und Tonhöhe',url:'https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/preservesPitch'},
+  {id:'sequencer',title:'MDN · Einen Rhythmus mit Web Audio programmieren',url:'https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Advanced_techniques'}
+);

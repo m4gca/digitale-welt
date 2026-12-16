@@ -1,0 +1,69 @@
+"""Build the static GitHub Pages artifact. Never copy the repository root."""
+from html.parser import HTMLParser
+from pathlib import Path
+from shutil import copyfile
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGIN = "https://digitale-welt.app/"
+PUBLIC = {
+    "index.html", "404.html", "assets/github.svg", "CNAME", "robots.txt", "sitemap.xml", "assets/icon.svg",
+    "assets/font/dm-sans.woff2", "assets/font/OFL.txt", "assets/readme/startseite.jpg",
+    "assets/ton/tracks.js", "assets/ton/tracks-105.js", "assets/ton/tracks-120.js",
+    "assets/lab/atelier.png", "assets/lab/rucksack.png",
+    "assets/lab/ansage0.mp3", "assets/lab/ansage1.mp3", "assets/lab/ansage2.mp3",
+    "assets/lab/chorus.mp3", "assets/lab/skate.jpg", "assets/lab/erde.jpg",
+    "assets/werkstatt/dosen-pruefung.jpg", "assets/werkstatt/fahrrad-aushang.jpg",
+    "assets/werkstatt/robotermodell.jpg",
+}
+PUBLIC.update(f"assets/lab/{name}.jpg" for name in
+              ("bild", "buch", "clips", "feed", "lupe", "mikro", "musik", "wort"))
+PUBLIC.update(f"assets/lab/{name}{i}.jpg" for name in ("bahn", "rad", "turm", "zug") for i in range(4))
+
+
+class Includes(HTMLParser):
+    """Only scripts and stylesheets referenced by the entry point are public."""
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == "script":
+            path, pattern = values.get("src", ""), r"js/(?:[a-z0-9-]+/)*[a-z0-9-]+\.js"
+        elif tag == "link" and values.get("rel") == "stylesheet":
+            path, pattern = values.get("href", ""), r"css/[a-z0-9-]+\.css"
+        else:
+            return
+        if not re.fullmatch(pattern, path):
+            raise ValueError(f"Unexpected resource: {path!r}")
+        PUBLIC.add(path)
+
+
+def build(out):
+    index = (ROOT / "index.html").read_text(encoding="utf-8")
+    if (ROOT / "CNAME").read_text().strip() != "digitale-welt.app":
+        raise ValueError("Check CNAME before building.")
+    Includes().feed(index)
+    if f'rel="canonical" href="{ORIGIN}"' not in index:
+        raise ValueError("Check the canonical domain.")
+    if out.exists() and any(out.iterdir()):
+        raise SystemExit("Use a new or empty output directory to avoid publishing stale files.")
+    for name in sorted(PUBLIC):
+        source = ROOT / name
+        if source.resolve() != source or not source.is_file():
+            raise ValueError(f"Missing file or symlink: {name}")
+        if source.suffix in {".html", ".js", ".css"}:
+            body = source.read_text(encoding="utf-8")
+            if any(k in body.lower() for k in ('#datenschutz','#impressum','recht-entwurf','legaldraft','[vorname und nachname]','datenschutz.js')):
+                raise ValueError(f"Local-only page or link detected in {name}")
+            if "assets/material/" in body or "sourceMappingURL=" in body or "http://" in body:
+                raise ValueError(f"Review private, mapped or insecure resources in {name}")
+        target = out / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if name == "index.html":
+            target.write_text(index, encoding="utf-8")
+        else:
+            copyfile(source, target)
+    print(f"{len(PUBLIC)} files for {ORIGIN} in {out}")
+
+
+if __name__ == "__main__":
+    build(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site")

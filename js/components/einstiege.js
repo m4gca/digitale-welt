@@ -1,7 +1,7 @@
 (() => {
   const {icon,asset,percent}=RL;
   const types={
-    sort:'Zuordnen',chain:'Reihenfolge',spot:'Fehlersuche',scale:'Reglertest',
+    pair:'Fall im Chat',budget:'Budget planen',sort:'Zuordnen',chain:'Reihenfolge',spot:'Fehlersuche',scale:'Reglertest',
     wipe:'Bildvergleich',rhythm:'Beat bauen',mask:'Bildmaske',path:'Routenplan',toggle:'Designprobe'
   };
   function reorder(list){
@@ -15,6 +15,42 @@
   }
   const action=(title,i)=>`<button class="secondary" data-mini="${i}">${title}</button>`;
   const handlers={
+    pair(stage,{context,turns},report){
+      let step=0;
+      stage.innerHTML=`<div class="turns"><p>${context}</p><div class="bubbles"></div><div class="turn-options"></div></div>`;
+      const bubbles=stage.querySelector('.bubbles'),options=stage.querySelector('.turn-options');
+      function ask(){
+        const [text,choices,correct,hint]=turns[step];
+        const prompt=document.createElement('p');prompt.textContent=text;bubbles.append(prompt);
+        options.innerHTML=choices.map(action).join('');
+        options.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
+          if(i!==correct){report(hint);return;}
+          const reply=document.createElement('p');reply.textContent=choices[i];reply.className='answer';bubbles.append(reply);
+          step++;options.replaceChildren();
+          if(step===turns.length)report('Beide Entscheidungen passen.',true);
+          else {report('');ask();options.querySelector('button').focus({preventScroll:true});}
+        });
+      }
+      ask();
+    },
+    budget(stage,{context,limit,items},report){
+      stage.innerHTML=`<div class="basket"><div><p>${context}</p><div class="mini-price"><span>Deine Auswahl</span><output></output><div class="meter"><i></i></div></div></div>
+        <div>${items.map(([name,price],i)=>`<label><input type="checkbox" data-extra="${i}"><span>${name}</span><b>${price} €</b></label>`).join('')}<button data-budget>Auswahl prüfen</button></div></div>`;
+      const checks=[...stage.querySelectorAll('input')];
+      const redraw=()=>{
+        const sum=checks.reduce((total,x,i)=>total+(x.checked?items[i][1]:0),0);
+        stage.querySelector('output').textContent=sum+' € von '+limit+' €';
+        const bar=stage.querySelector('.meter i');
+        bar.style.width=Math.min(100,sum/limit*100)+'%';
+        bar.style.background=sum>limit?'#bc3a29':'#225e50';
+        report(sum>limit?'Das sind '+(sum-limit)+' € über dem Limit.':'');
+      };
+      checks.forEach(el=>el.onchange=redraw);redraw();
+      stage.querySelector('[data-budget]').onclick=()=>{
+        const wrong=checks.findIndex((x,i)=>x.checked!==items[i][2]);
+        report(wrong<0?'Kosten und Auftrag stimmen.':(items[wrong][2]?'Es fehlt noch etwas. ':'Prüfe „'+items[wrong][0]+'“. ')+items[wrong][3],wrong<0);
+      };
+    },
     sort(stage,data,report){
       const {items,bins}=data;
       let active=-1;
@@ -73,10 +109,10 @@
     scale(stage,data,report){
       stage.innerHTML=`<div class="scale-demo"><div><p>${data.hint}</p><label>${data.label} <output></output><input type="range" min="0" max="${data.max}" value="${data.initial}"></label></div><div class="scale-viz"></div></div>`;
       const slider=stage.querySelector('input');
-      const amount=(v,max)=>data===RL.starts.abo||data===RL.starts.stream?RL.number(v)+' €':data===RL.starts.tonauftrag||data===RL.starts.chat?RL.number(v)+' / '+max:RL.number(v)+' / '+max+' · '+percent(v,max);
+      const amount=(v,max)=>data.format==='liter'?v+' Liter':data.format==='count'?v+' Stände':data===RL.starts.abo||data===RL.starts.stream?RL.number(v)+' €':data===RL.starts.tonauftrag||data===RL.starts.chat?RL.number(v)+' / '+max:RL.number(v)+' / '+max+' · '+percent(v,max);
       const refresh=()=>{
         const n=+slider.value;
-        const unit=n===1?data.unit.replace(/ Monate$/,' Monat').replace(/ Stimmen$/,' Stimme').replace(/ Profile$/,' Profil').replace(/ Punkte$/,' Punkt').replace(/ Beschwerden$/,' Beschwerde'):data.unit;
+        const unit=n===1?data.unit.replace(/ Monate$/,' Monat').replace(/ Stimmen$/,' Stimme').replace(/ Profile$/,' Profil').replace(/ Punkte$/,' Punkt').replace(/ Beschwerden$/,' Beschwerde').replace(/ Zusagen$/,' Zusage'):data.unit;
         stage.querySelector('output').textContent=n+unit;
         stage.querySelector('.scale-viz').innerHTML=data.values(n).map(([label,v,max])=>`<div><div class="gauge-label">${label}<b>${amount(v,max)}</b></div><span class="meter"><i style="width:${100*v/max}%"></i></span></div>`).join('');
         report(data.test(n)?'Ziel erreicht.':'',data.test(n));
@@ -181,33 +217,54 @@
     }
   };
   RL.tryExample=entry=>{
-    const data=RL.starts[entry.id];
-    if(!data)return;
+    const examples=[RL.starts[entry.id],RL.moreStarts[entry.id]];
     const body=RL.ui.get('aufgabe'),parent=body.closest('article');
     const root=document.createElement('section');
     root.className='mini-preview tint-'+(RL.topics.indexOf(entry.topic)%5);
-    root.dataset.example=data.kind;
-    root.innerHTML=`<div class="mini-top"><span>${icon(RL.chapters[entry.topic.id][0])} ${types[data.kind]}</span><button aria-label="Beispiel neu starten">${icon('rewind')} Neu starten</button></div>
-      <h2>${data.title}</h2><div class="mini-stage"></div><div role="status" class="mini-feedback"></div>`;
+    root.innerHTML=`<div class="example-switch" role="group" aria-label="Beispiel wählen">
+      ${examples.map((_,i)=>`<button data-example-case="${i}" aria-pressed="false">Beispiel ${i+1}<span hidden> ✓</span></button>`).join('')}</div>
+      <div class="mini-top"><span></span><button aria-label="Beispiel neu starten">${icon('rewind')} Neu starten</button></div>
+      <h2 tabindex="-1"></h2><div class="example-space"></div><div role="status" class="mini-feedback"></div>
+      <button class="next-example" hidden>Weiter zu Beispiel 2 ${icon('right')}</button>`;
     body.prepend(root);
-    const stage=root.querySelector('.mini-stage'),feedback=root.querySelector('.mini-feedback');
-    let release,won=false;
-    const report=(message,solved=false)=>{
-      feedback.textContent=(solved?'✓ ':'')+message+(solved?' '+data.why:'');
-      root.classList.toggle('solved',solved);
-      if(solved&&!won)RL.celebrate(feedback);
-      won=solved;
-    };
-    function start(){
-      release?.();report('');stage.onchange=null;
-      release=handlers[data.kind](stage,data,report);
+    const buttons=[...root.querySelectorAll('[data-example-case]')], feedback=root.querySelector('.mini-feedback');
+    const next=root.querySelector('.next-example'),space=root.querySelector('.example-space');
+    const attempts=[];
+    let active=0;
+    function refresh(){
+      const state=attempts[active];
+      feedback.textContent=state.text;root.classList.toggle('solved',state.solved);
+      buttons[active].querySelector('span').hidden=!state.solved;
+      next.hidden=active!==0||!state.solved||!!attempts[1]?.solved;
     }
-    root.querySelector('.mini-top button').onclick=start;
+    function select(i,reset=false){
+      attempts[active]?.release?.();active=i;
+      const data=examples[i];
+      root.dataset.example=data.kind;
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      root.querySelector('.mini-top span').innerHTML=icon(RL.chapters[entry.topic.id][0])+types[data.kind];
+      root.querySelector('h2').textContent=data.title;
+      if(!attempts[i]||reset){
+        const stage=document.createElement('div');stage.className='mini-stage';
+        const state=attempts[i]={stage,text:'',solved:false};
+        space.replaceChildren(stage);
+        state.release=handlers[data.kind](stage,data,(message,solved=false)=>{
+          const celebrate=solved&&!state.solved;
+          state.text=(solved?'✓ ':'')+message+(solved?' '+data.why:'');
+          state.solved=solved;refresh();
+          if(celebrate)RL.celebrate(feedback);
+        });
+      }else space.replaceChildren(attempts[i].stage);
+      refresh();
+    }
+    buttons.forEach((button,i)=>button.onclick=()=>{if(i!==active)select(i);});
+    next.onclick=()=>{select(1);root.querySelector('h2').focus();};
+    root.querySelector('.mini-top button').onclick=()=>select(active,true);
     parent.addEventListener('lesson-step',e=>{
       root.hidden=e.detail!=='aufgabe';
-      if(root.hidden)release?.();
+      if(root.hidden)attempts[active].release?.();
     });
-    start();
-    return ()=>release?.();
+    select(0);
+    return ()=>attempts[active].release?.();
   };
 })();

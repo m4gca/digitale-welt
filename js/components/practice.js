@@ -19,7 +19,7 @@
   P.prompt = {
     render: () => prose('<p>Der Fahrradladen braucht ein hochformatiges Bild für einen Aushang. Rechts steht später eine Überschrift. Das Fahrrad soll links erkennbar sein. Text und Preis werden im Layoutprogramm ergänzt.</p>')+
       '<div class="builder"><div class="fields">'+promptVariants.map(([label,opts],i)=>'<div>'+select('prompt'+i,label,choices(opts))+'</div>').join('')+'</div><div class="typed"><h2>Deine Bildbeschreibung</h2><p id="prompt-preview">Wähle die Bausteine für den Auftrag.</p>'+buttons([['copy','Beschreibung kopieren'],['prompt-check','Mit Auftrag abgleichen']])+status()+'</div></div>'+
-      prose('<h2>Eine Änderung nach der ersten Vorschau</h2><p>Das Fahrrad sitzt richtig, aber auf der freien Fläche leuchtet eine Lampe. Ändere einen Baustein oder lass den ausgewählten Bereich leer bearbeiten. Frage dich, welche Variante den fertigen Bildausschnitt besser erhält.</p>'+reveal('Beispiel für einen brauchbaren Auftrag','<p>Ein Fahrrad an einem Geländer. Hochformat, Motiv links, rechts Platz für die Überschrift. Weiches Tageslicht. Rechte Fläche frei lassen. Keine Schrift im Bild. Beim Ergebnis prüfen, ob der Text später hineinpasst.</p>')+saveButton('Bilder für einen Aushang anfordern','Motiv, Format, Position und freie Fläche angeben. Schrift und Preise separat setzen. Den Entwurf in der späteren Größe prüfen.')),
+      prose('<h2>Eine Änderung nach der ersten Vorschau</h2><p>Das Fahrrad sitzt richtig, aber auf der freien Fläche leuchtet eine Lampe. Ändere einen Baustein oder lass den ausgewählten Bereich leer bearbeiten. Frage dich, welche Variante den fertigen Bildausschnitt besser erhält.</p>'+reveal('Beispiel für einen brauchbaren Auftrag','<p>Ein Fahrrad an einem Geländer. Hochformat, Motiv links, rechts Platz für die Überschrift. Weiches Tageslicht. Rechte Fläche frei lassen. Keine Schrift im Bild. Beim Ergebnis prüfen, ob der Text später hineinpasst.</p>')+saveButton()),
     bind: () => {
       const current = () => promptVariants.map(([,options],i)=>options[get('prompt'+i).value] || '');
       const preview = () => {get('prompt-preview').textContent=current().filter(Boolean).join('. ').replace(/[.]{2,}/g,'.') || 'Wähle die Bausteine für den Auftrag.';write('');};
@@ -82,7 +82,7 @@
   P.workflow = {
     render: () => prose('<p>Ein Werkzeug kann dir viel Arbeit abnehmen. Wähle je nach Auftrag, was sich ändern darf und was exakt erhalten bleiben muss.</p>')+
       reviewDeck(RL.workflowCases.map(([title,_,why])=>[title,'']),workflowOptions,
-      saveButton('Bearbeitungsweg wählen','Bei neuem Motiv Text verwenden. Bei einer Stilvariante die Vorlage mitgeben. Lokale Änderungen markieren. Schrift und feste Ausschnitte direkt bearbeiten.')),
+      saveButton()),
     bind: () => bindDeck(RL.workflowCases.map(([title,answer,why])=>[title,'',answer,why]))
   };
   const ordered = ['Original kopieren und eindeutig benennen','Die zu ändernde Stelle und die unveränderten Teile festlegen','Nur die nötige Stelle bearbeiten','Geändertes Bild neben das Original legen und prüfen','Geprüfte Fassung separat exportieren'];
@@ -162,7 +162,7 @@
     render: ({caseId}) => {
       const current = RL.evidenceCases[caseId];
       return '<blockquote class="case-quote">'+current.story+'</blockquote><div class="evidence"><aside><h2>Dokumente</h2>'+current.docs.map(sourceCard).join('')+'</aside><section><h2>Was lässt sich übernehmen?</h2><p>Wähle zu jeder Aussage den wichtigsten Beleg und sein Verhältnis zur Behauptung.</p>'+current.claims.map(([claim],i)=>'<fieldset><legend>'+claim+'</legend><div class="fields"><div>'+select('d'+i,'Dokument',current.docs.map(([k,t])=>[k,k+' · '+t]))+'</div><div>'+select('v'+i,'Urteil',[['belegt','Stützt die Aussage'],['widerspricht','Widerspricht'],['offen','Lässt die Frage offen']])+'</div></div><p class="feedback" id="evidence'+i+'"></p></fieldset>').join('')+buttons([['evidence-check','Urteile prüfen']])+status()+'</section></div>'+
-        prose('<h2>Bevor du etwas weitergibst</h2><p>Prüfe, wer das Dokument veröffentlicht hat und für welchen Fall es gilt. Finde die genaue Stelle. Wenn die wichtigste Information noch fehlt, frage zuständige Personen direkt oder sag in der Nachricht, was noch offen ist.</p>'+saveButton('Eine Online-Auskunft prüfen','Behauptung einzeln prüfen. Aktuelle Originalquelle öffnen. Wortlaut, Zeitraum und Geltungsbereich vergleichen. Offene Punkte als offen weitergeben.'));
+        prose('<h2>Bevor du etwas weitergibst</h2><p>Prüfe, wer das Dokument veröffentlicht hat und für welchen Fall es gilt. Finde die genaue Stelle. Wenn die wichtigste Information noch fehlt, frage zuständige Personen direkt oder sag in der Nachricht, was noch offen ist.</p>'+saveButton());
     },
     bind: ({caseId}) => {
       const current=RL.evidenceCases[caseId];
@@ -238,7 +238,7 @@
   P.correction = {
     render:()=>prose('<p>Im Gruppenchat kursiert ein alter Screenshot mit „Halle A“. Der aktuelle Vereinsplan nennt Halle B als Ausweichort. Er sagt nichts über den Eingang für Zuschauende. Formuliere eine Nachricht, die jemand im Chat leicht weitergeben kann.</p>')+
       '<div class="builder"><div class="fields">'+corrections.map(([label,opts],i)=>'<div>'+select('message'+i,label,choices(opts))+'</div>').join('')+'</div><div class="typed"><h2>Deine Nachricht</h2><p id="message-text">Wähle je einen Satz.</p>'+buttons([['message-check','Nachricht prüfen'],['message-copy','Nachricht kopieren']])+status()+'</div></div>'+
-      prose(saveButton('Eine Korrektur im Chat schreiben','Nenne zuerst die belegte Korrektur. Hänge die ursprüngliche Quelle an oder beschreibe die Fundstelle. Sag, welche Frage offen ist.')),
+      prose(saveButton()),
     bind:()=>{
       const fields=corrections.map((_,i)=>get('message'+i));
       const preview=()=>fields.map((field,i)=>corrections[i][1][field.value]).filter(Boolean).join(' ');
@@ -255,7 +255,7 @@
   P.checkout = {
     render:()=>prose('<p>Du möchtest eine Eintrittskarte für dich. Dein Budget liegt bei 18 Euro. Du möchtest weder ein zusätzliches Paket noch Werbung. Geh bis zum Warenkorb und prüfe, ob deine Auswahl zum Auftrag passt.</p>')+
       '<div class="shop"><header><strong>Tonhalle West</strong><span>Probekauf</span></header><div class="shop-body" id="shop-body"></div></div>'+status()+
-      prose('<h2>Wenn der Preis nach dem Klick steigt</h2><p>Ein zusätzlicher Service kann sinnvoll sein, wenn du ihn selbst wählst. In diesem Beispiel ist ein kostenpflichtiges Extra vorausgewählt und der Einstieg zeigt nur den Grundpreis. Solche Anordnungen können als <strong>Dark Patterns</strong> die Wahl in Richtung des Anbieters schieben. Schau vor dem Bestätigen auf den Gesamtpreis und die Liste der Positionen.</p>'+saveButton('Einen Warenkorb vor dem Kauf prüfen','Gesamtpreis mit dem Angebot vergleichen. Zusatzpakete, laufende Kosten und Werbehäkchen prüfen. Unerwünschte Positionen entfernen.')),
+      prose('<h2>Wenn der Preis nach dem Klick steigt</h2><p>Ein zusätzlicher Service kann sinnvoll sein, wenn du ihn selbst wählst. In diesem Beispiel ist ein kostenpflichtiges Extra vorausgewählt und der Einstieg zeigt nur den Grundpreis. Solche Anordnungen können als <strong>Dark Patterns</strong> die Wahl in Richtung des Anbieters schieben. Schau vor dem Bestätigen auf den Gesamtpreis und die Liste der Positionen.</p>'+saveButton()),
     bind:()=>{
       let extra=true, ads=true;
       const body=get('shop-body');
@@ -327,7 +327,7 @@
   P.fair = {
     render:()=>prose('<p>Ein App-Team fragt nach deiner Zustimmung zu personalisierter Werbung. Du kannst drei Teile der Abfrage umbauen. Prüfe danach, ob dein Gegenüber auf Anhieb erklären kann, was beide Knöpfe bewirken.</p>')+
       '<div class="builder"><div class="fields"><div>'+select('purpose','Erklärung',[['vague','„App verbessern“'],['clear','Zweck und verwendete Daten nennen']])+'</div><div>'+select('default-choice','Voreinstellung',[['on','Optionales Häkchen bereits gesetzt'],['off','Option bewusst auswählen lassen']])+'</div><div>'+select('buttons-choice','Entscheidung',[['hide','„Weiter“ groß, Ablehnung in Einstellungen'],['equal','Beide Wege direkt und verständlich anbieten']])+'</div>'+buttons([['fair-check','Gestaltung prüfen']])+status()+'</div><section class="consent" aria-label="Vorschau der Testabfrage" id="consent"></section></div>'+
-      prose('<h2>Woran würdet ihr die neue Fassung messen?</h2><p>Fragt nach dem Klick erst, was sich an der Werbung und den optionalen Daten ändert. Prüft dann, wie leicht Ablehnen und Zustimmen zu finden sind. Eine hohe Zustimmungsrate allein genügt für diesen Vergleich nicht.</p>'+saveButton('Eine Einwilligung verständlich gestalten','Zweck und Folgen sagen. Optionale Daten erst nach aktiver Auswahl verwenden. Ablehnung direkt und so verständlich wie Zustimmung anbieten.')),
+      prose('<h2>Woran würdet ihr die neue Fassung messen?</h2><p>Fragt nach dem Klick erst, was sich an der Werbung und den optionalen Daten ändert. Prüft dann, wie leicht Ablehnen und Zustimmen zu finden sind. Eine hohe Zustimmungsrate allein genügt für diesen Vergleich nicht.</p>'+saveButton()),
     bind:()=>{
       const fields=['purpose','default-choice','buttons-choice'];
       fields.forEach((id,i)=>get(id).selectedIndex=1);

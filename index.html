@@ -2,10 +2,20 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Digitale Welt: KI, Medien, Technik, Robotik und Digitalisierung praktisch erkunden.">
   <meta name="theme-color" content="#ffffff">
-  <title>Digitale Welt</title>
+  <title>Digitale Welt – KI und Medien ausprobieren</title>
+  <link rel="canonical" href="https://digitale-welt.app/">
+  <meta property="og:url" content="https://digitale-welt.app/">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Digitale Welt – KI und Medien ausprobieren">
+  <meta property="og:description" content="Erkennst du ein KI-Bild? Misch einen Track, prüfe eine Sprachnachricht und finde heraus, was deinen Feed verändert.">
+  <meta property="og:image" content="https://digitale-welt.app/assets/readme/startseite.jpg">
+  <meta property="og:image:alt" content="Das Quiz „Echt oder KI?“ zeigt eine Katze auf einem Skateboard.">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <script defer src="js/core/math.js"></script>
@@ -33,6 +43,7 @@
   <script defer src="js/content/hauptaufgaben/bild-und-ton.js"></script>
   <script defer src="js/content/hauptaufgaben/quellen-und-alltag.js"></script>
   <link rel="stylesheet" href="css/welt.css">
+  <script defer src="js/content/werkzeuge.js"></script>
   <script defer src="js/core/lernen.js"></script>
   <script defer src="js/components/entdecken.js"></script>
   <script defer src="js/components/experimente.js"></script>
@@ -44,7 +55,21 @@
   <script defer src="js/content/experimente.js"></script>
   <script defer src="js/components/alltag.js"></script>
   <script defer src="js/content/einstiege.js"></script>
+  <link rel="stylesheet" href="css/weiter.css">
+  <script defer src="js/content/zweite-beispiele.js"></script>
   <script defer src="js/components/einstiege.js"></script>
+  <script defer src="js/content/zusatzversuche.js"></script>
+  <script defer src="js/components/zusatzversuche.js"></script>
+  <script defer src="js/components/ton-und-bild.js"></script>
+  <script defer src="js/components/daten-und-medien.js"></script>
+  <link rel="stylesheet" href="css/stationen.css">
+  <script defer src="js/components/lernstand.js"></script>
+  <script defer src="js/content/stationen.js"></script>
+  <script defer src="js/content/technikblick.js"></script>
+  <script defer src="js/components/messwerte.js"></script>
+  <script defer src="js/components/stationen.js"></script>
+  <script defer src="js/components/stationen-medien.js"></script>
+  <script defer src="js/components/stationen-alltag.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -60,7 +85,13 @@
     </div>
   </header>
   <main id="main" class="wrap" tabindex="-1"></main>
-  <footer class="wrap"><a href="#start">Digitale Welt</a><a href="#begriffe">Begriffe</a><a href="#quellen">Quellen</a><a href="#fortschritt">Meine Abzeichen</a></footer>
+  <footer class="wrap">
+    <a href="#start">Digitale Welt</a>
+    <a href="#begriffe">Begriffe</a>
+    <a href="#quellen">Quellen</a>
+    <a href="#fortschritt">Meine Abzeichen</a>
+    <a class="repo-link" href="https://github.com/m4gca/digitale-welt" target="_blank" rel="noopener noreferrer"><img src="assets/github.svg" alt="" width="20" height="20">Quellcode auf GitHub<span class="sr-only"> (öffnet in neuem Tab)</span></a>
+  </footer>
   <div id="reward" role="status" hidden></div>
   <dialog id="zoom" aria-label="Großes Bild"><form method="dialog"><button aria-label="Schließen">×</button></form><img alt=""></dialog>
   <noscript>Aktiviere JavaScript, um die Übungen zu öffnen.</noscript>

@@ -201,7 +201,7 @@
       '<div class="builder"><div class="fields">'+promptParts.map(([label,options],i)=>dropdown('prompt-part-'+i,label,indices(options))).join('')+
       '</div><div class="typed"><h2>Dein Lernauftrag</h2><p id="study-preview">Wähle passende Bausteine.</p>'+buttons([['study-check','Mit deinem Ziel abgleichen'],['study-copy','Lernauftrag kopieren']])+status()+'</div></div>'+
       prose('<h2>So setzt du die Rückmeldung um</h2><p>Beantworte die Frage zuerst mit einem echten Beispiel. Wenn die Rückmeldung zu allgemein ist, bitte um eine konkrete Nachfrage. Prüfe danach, ob dein Beispiel noch zu dir und zu der Stelle passt.</p>'+
-      saveButton('Mit KI ein Gespräch üben','Rolle und Anlass nennen. Jeweils eine Frage stellen lassen. Eigene Beispiele verwenden. Um konkrete Rückfragen bitten.')),
+      saveButton()),
     bind: () => {
       const fields=promptParts.map((_,i)=>get('prompt-part-'+i));
       const draft=()=>{
@@ -237,7 +237,7 @@
         '<label class="tick"><input type="checkbox" id="keep-'+i+'" checked><span><strong>'+label+'</strong><br>'+value+'</span></label>').join('')+
       '</section><section class="typed"><h2>Vorschau der Eingabe</h2><p id="redact-preview"></p>'+buttons([['redact-check','Eingabe prüfen'],['redact-copy','Eingabe kopieren']])+status()+'</section></div>'+
       prose('<h2>Was braucht das Werkzeug wirklich?</h2><p>Oft genügen die eigentliche Aufgabe und ein paar sachliche Angaben. Ersetze bei einem Lernbeispiel identifizierende Details durch neutrale Beispiele. Bei vertraulichen Arbeitsinhalten kläre vorher, welches Werkzeug der Betrieb dafür freigegeben hat. Diese Übung verarbeitet nur die gezeigten Beispieldaten.</p>'+
-      saveButton('Vor dem Einfügen in einen KI-Chat','Frag dich, welche Angaben der Entwurf wirklich braucht. Lass Namen, Kontaktdaten und Zugangsdaten weg, wenn sie für die Aufgabe keine Rolle spielen. Prüfe bei Arbeitsdaten die Freigabe des Werkzeugs.')),
+      saveButton()),
     bind: () => {
       const fields=noteFields.map((_,i)=>get('keep-'+i));
       const draft=()=>{
@@ -432,7 +432,7 @@
       '</div><div class="typed"><h2>Datei aus Sicht von …</h2>'+dropdown('role-preview','Vorschau',roles.map(([role],i)=>[String(i),role]))+
       '<div id="permission-preview"></div>'+buttons([['permission-check','Freigabe prüfen']])+status()+'</div></div>'+
       prose('<h2>Freigaben klein beginnen</h2><p>Wer eine Datei nur prüfen soll, braucht meist keine Schreibrechte. Prüfe bei einem Link, ob er auf bestimmte Personen beschränkt ist oder für alle funktioniert, die ihn erhalten. Wenn das Projekt abgeschlossen ist, kannst du alte Freigaben überprüfen und zurücknehmen.</p>'+
-      saveButton('Dateien gezielt freigeben','Klär, wer die Datei sehen oder ändern muss. Teile sie nur mit den benötigten Personen. Prüfe die Ansicht aus Sicht einer eingeladenen Person und entferne alte Freigaben.')),
+      saveButton()),
     bind: () => {
       const fields=roles.map((_,i)=>defaultChoice('permission-'+i,'none'));
       defaultChoice('role-preview','0');
@@ -465,7 +465,7 @@
       '<div class="instrument"><div class="fields">'+dropdown('job-left','Beruf links',indices(jobs.map(job=>job.name)))+dropdown('job-right','Beruf rechts',indices(jobs.map(job=>job.name)))+'</div>'+
       '<div id="jobs-table"></div></div>'+
       prose('<h2>Eine Frage fürs Praktikum</h2><p>Frag, welche Arbeiten im Betrieb wirklich anfallen. Lass dir einen typischen Auftrag vom ersten Signal bis zum Ergebnis erklären. Achte darauf, welche Tätigkeiten du ausprobieren könntest und welche Zusammenarbeit dir gefällt.</p>'+
-      saveButton('Technische Berufe vergleichen','Vergleiche konkrete Tätigkeiten und Arbeitsorte. Frage im Praktikum nach einem echten Auftrag und danach, wer beteiligt ist.')),
+      saveButton()),
     bind: () => {
       const left=defaultChoice('job-left','0'),right=defaultChoice('job-right','1');
       function draw(){

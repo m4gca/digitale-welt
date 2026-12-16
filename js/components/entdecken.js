@@ -30,7 +30,7 @@
       const picture=item.file?`<img src="${asset(item.file)}" alt="${item.alt}"><button type="button" class="enlarge" aria-label="Bild vergrößern">${icon('expand')}</button>`
         :item.sound?`<div class="quiz-audio">${icon('headphones')}<div class="soundlines" aria-hidden="true">${Array.from({length:44},(_,i)=>`<i style="height:${12+Math.abs(Math.sin(i*2.7)*Math.sin(i*.22))*86}%"></i>`).join('')}</div><audio controls preload="metadata" src="${asset('chorus.mp3')}"></audio><small>Helle, zwitschernde Töne in kurzen Wellen</small></div>`
         :`<blockquote>${item.text}</blockquote>`;
-      const proof=item.url?`<a target="_blank" rel="noopener" href="${item.url}">${item.proof}</a>`:`<details><summary>${item.proof}</summary><p>${item.detail}</p></details>`;
+      const proof=item.url?`<a target="_blank" rel="noopener noreferrer" href="${item.url}">${item.proof}</a>`:`<details><summary>${item.proof}</summary><p>${item.detail}</p></details>`;
       root.className='quiz'+(resolved?' resolved':'');
       root.innerHTML=`<div class="quiz-copy">
         <div class="round-info"><span>${icon('bolt')} Einstiegsquiz</span><span>Runde ${index+1} von 5</span></div>
@@ -76,23 +76,26 @@
   }
 
   function cards() {
-    return `<div class="lab-grid">${RL.labs.map(l=>`<a class="lab-card" href="#${l.id}"><div class="lab-art"><img alt="" src="${asset(l.art+'.jpg')}"></div><div class="lab-caption"><div><h3>${l.title}</h3><span>${l.line}</span></div>${icon('right')}</div><span class="complete-flag" data-completed="${l.id}" hidden>${icon('check')} Geschafft</span></a>`).join('')}</div>`;
+    return `<div class="lab-grid">${RL.labs.map(l=>`<a class="lab-card" href="#${l.id}"><div class="lab-art"><img alt="" src="${asset(l.art+'.jpg')}"></div><div class="lab-caption"><div><h3>${l.title}</h3><span>${l.line}</span><small class="also">+ ${RL.extraInfo[l.id][1]}</small></div>${icon('right')}</div><span class="complete-flag" data-completed="${l.id}" hidden>${icon('check')} Geschafft</span></a>`).join('')}</div>`;
   }
   function directory() {
     return `<div class="chapter-grid">${RL.topics.map((topic,i)=>{
       const count=progress.topicCount(topic);
-      return `<a class="chapter-tile tint-${i%5}" href="#${topic.id}"><span class="tile-icon">${icon(RL.chapters[topic.id][0])}</span><div><h3>${topic.label}</h3><p>${topic.title}</p><span class="tile-count">${count} von ${topic.entries.length} Aufgaben</span><div class="meter"><i style="width:${count/topic.entries.length*100}%"></i></div></div>${icon('right')}</a>`;
+      return `<a class="chapter-tile tint-${i%5}" href="#${topic.id}">${RL.station.art(topic.id)}<div><h3>${topic.label}</h3><p>${RL.stations[topic.id][1]}</p><span class="tile-count">${count} von ${topic.entries.length} Aufgaben</span><div class="meter"><i style="width:${count/topic.entries.length*100}%"></i></div></div>${icon('right')}</a>`;
     }).join('')}</div>`;
   }
   function home() {
     return `<div class="hub"><section id="quiz" aria-label="Einstiegsquiz"></section>
       <section class="hub-section"><div class="section-title"><h2>Direkt ausprobieren</h2><a href="#experimente">Alle Experimente ${icon('right')}</a></div>${cards()}</section>
+      <a class="atelier-link" href="#auftraege"><img loading="lazy" src="${asset('atelier.png')}" alt="Studio mit Kamera, Greifarm, Monitor, Mischpult und kleinem Transportroboter"><div><small>Interaktives Suchbild · 5 Aufträge</small><h2>Spätschicht im Studio</h2><p>Die Kiste steckt fest und der Ton knackt. Finde die passenden Geräte und bring die Aufnahme wieder in Gang.</p><strong>Ins Studio →</strong></div></a>
       <section class="hub-section"><div class="section-title"><h2>Deine Themen</h2><a href="#themen">Alle Themen ${icon('right')}</a></div>${directory()}</section></div>`;
   }
   function badges() {
     const awards=progress.awards();
-    return `<div class="hub"><h1>Dein Fortschritt</h1><div class="progress-box"><b data-count></b> Aufgaben & Experimente<div class="meter"><i data-total-bar></i></div><p>Deine Abzeichen und erledigten Aufgaben bleiben in diesem Browser.</p>
-      <p data-local-warning hidden>Der Browser sperrt das Speichern. Der Fortschritt gilt nur für diese Sitzung.</p></div>
+    return `<div class="hub"><h1>Dein Fortschritt</h1><div class="progress-box"><b data-count></b> Aufgaben & Experimente<div class="meter"><i data-total-bar></i></div></div>
+      ${RL.station.directory(true)}
+      ${RL.extraProgress()}
+      ${RL.saveChoice()}
       <h2>Deine Abzeichen · ${awards.filter(a=>a.earned).length} von ${awards.length}</h2><div class="award-grid">${awards.map((a,i)=>`<a href="#${a.href}" class="award tint-${i%5} ${a.earned?'earned':''}"><span class="tile-icon">${icon(a.icon)}</span><b>${a.title}</b><span>${a.goal}</span><small>${icon(a.earned?'check':'lock')} ${a.earned?'Verdient':'Noch offen'}</small></a>`).join('')}</div></div>`;
   }
   function chapterIntro(topic) {

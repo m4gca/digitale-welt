@@ -28,7 +28,7 @@
           <p>Die <strong>Startzahl</strong>, auch <strong>Seed</strong> genannt, bestimmt das anfängliche Zufallsmuster. Der Text, den du eingibst, heißt <strong>Prompt</strong>.</p>
           ${buttons([['run','Bild erzeugen'],['pin','Ergebnis links festhalten'],['vary','Neue Startzahl']])}${status()}
         </div><section class="prose"><h2>Teste drei Kombinationen</h2><ol><li>Erzeuge mit der Startzahl 24 zweimal das gleiche Motiv. Was bleibt identisch?</li><li>Lass den Text stehen und probiere 25, 26 und 27. Welche Details ändern sich, welche bleiben erkennbar?</li><li>Kehr zu 24 zurück und ändere nur die Beschreibung. Was ändert sich, obwohl der Start gleich ist?</li></ol><details><summary>Was der Test zeigt</summary><p>Mit gleichen Eingaben liefert dieses Modell dasselbe Ergebnis. Die Startzahl steuert den Zufall. Die Beschreibung lenkt, welche Bilder entstehen können. Mehrere Startzahlen können trotzdem zum gleichen Motiv führen. Wenn du eine Fassung später wieder brauchst, sichere auch die Datei und die Einstellungen.</p></details></section>
-        ${saveButton('Bildvariante nachstellen','Sichere die Bilddatei sowie Beschreibung, Startzahl und Werkzeugeinstellungen. Prüfe bei einer Wiederholung auch die Modellversion.')}`,
+        ${saveButton()}`,
       bind: () => {
         let baseline = finalImage(24,0);
         let frame = baseline;
@@ -119,7 +119,7 @@
           <details><summary>Stärke und Startzahl ändern</summary><div class="fields"><label>Stärke <output id="strength-out">90 %</output><input id="strength" type="range" min="0" max="100" step="5" value="90"></label><label>Startzahl<input id="seed" type="number" min="0" max="999999" value="91"></label></div><p>Die Stärke bestimmt bei den bildbasierten Verfahren, wie stark die Vorlage gestört wird. Bei 0 % bleibt die Vorlage gleich.</p></details>
           ${buttons([['apply','Bearbeitung anwenden'],['original-again','Original wiederherstellen']])}${status()}
         </div><section class="prose"><h2>Wie bleibt der Baum gleich?</h2><p>Die Markierung heißt <strong>Maske</strong>. Sie zeigt, wo sich das Bild ändern darf. Wenn die KI diesen Teil passend zur Umgebung neu füllt, heißt das <strong>Inpainting</strong>.</p><p>Erzeuge ein neues Bild, probiere danach das gesamte Bild als Vorlage und grenze zum Schluss das Geschenk mit der Maske ein. Vergleiche Baumschmuck, Geschenkband und Hintergrund. Decke anschließend nur einen Teil des Geschenks ab und prüfe die Schnittkante.</p><details><summary>Wo die Simulation vereinfacht</summary><p>Hier werden die neu berechneten Pixel in das Original kopiert. Außerhalb der Maske bleiben die Pixel exakt gleich. Bei anderen Programmen hängt das vom Werkzeug ab. Prüfe nach dem Speichern zusätzlich die tatsächlich exportierte Datei.</p></details></section>
-        ${saveButton('Bilddetails schützen','Original als eigene Datei sichern. Nur den gewünschten Bereich markieren. Kanten und geschützte Teile im Export gegen das Original prüfen.')}`,
+        ${saveButton()}`,
       bind: () => {
         const original = img.scene(3,0);
         const cells = [...get('mask-cells').querySelectorAll('button')];
@@ -285,7 +285,7 @@
     <div class="fields">${['Eröffnung ohne Sprache','Musik unter der Ansage','Schluss mit einer klaren Landung'].map((role,i)=>'<label>'+role+'<select id="trackrole'+i+'"><option value="">Entwurf wählen</option><option>A</option><option>B</option><option>C</option></select></label>').join('')}</div>
     ${buttons([['review-tracks','Zuordnung prüfen'],['stop','Ton stoppen']])}<p id="track-feedback" class="feedback" role="status"></p>${status()}</div>
     <section class="prose"><h2>Prüf die Idee am fertigen Clip</h2><p>Ein dünner Klang kann Sprache trotzdem stören. Höre im Export mit und ohne Musik. Prüfe, ob ihr jedes Wort versteht. Wenn eine Stelle undeutlich wird, lege Musik und Sprache auf getrennte Spuren und senke die Musik gezielt ab.</p>
-    ${saveButton('Musik unter Sprache prüfen','Fertigen Mix mit und ohne Musik bei vergleichbarer Lautstärke hören. Prüfe leise Wörter und Abspann. Musik auf einer getrennten Spur abspeichern.')}</section>`,
+    ${saveButton()}</section>`,
     bind: () => {
       const player=makePlayer();
       document.querySelectorAll('[data-track]').forEach(button=>button.onclick=()=>{

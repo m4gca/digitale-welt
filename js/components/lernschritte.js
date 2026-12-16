@@ -48,7 +48,9 @@
       practice.push(instructions);
     }
     register('Ausprobieren',practice,'aufgabe');
-    register('Verstehen',[method,...explain,article.querySelector('.concept-note')],'wissen');
+    const insight=RL.insight(entry);
+    body.prepend(insight);
+    register('Verstehen',[insight,method,...explain,article.querySelector('.concept-note')],'wissen');
     register('Anwenden',[review],'auswertung');
     const depth=get('vertiefung');
     const lessons=[...depth.querySelectorAll('.depth-activity')];
