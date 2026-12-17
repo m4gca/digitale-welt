@@ -9,12 +9,16 @@
     const main=get('primary-lab'),extra=get('extra-lab'),lab=get('lab');
     const buttons=[...document.querySelectorAll('[data-lab-mode]')];
     const check=document.querySelector('.extra-check');
+    const bonus=document.createElement('section');
+    extra.after(bonus);
+    const stopExtra=RL.investigate(bonus,id);
     let firstDispose,secondDispose;
     function finish(){
       if(solved.has(id))return;
       solved.add(id);RL.storage.save();check.hidden=false;RL.celebrate(buttons[1]);
     }
     function select(i){
+      stopExtra();
       if(i){lab.querySelectorAll('audio').forEach(el=>el.pause());lab.dispatchEvent(new Event('lab-pause'));}
       else {extra.querySelectorAll('audio').forEach(el=>el.pause());extra.dispatchEvent(new Event('lab-pause'));}
       main.hidden=!!i;extra.hidden=!i;
@@ -34,7 +38,7 @@
       buttons[1].scrollIntoView({block:'start',behavior:RL.gentle()});
     };
     select(Number(second));
-    return ()=>{firstDispose?.();secondDispose?.();};
+    return ()=>{stopExtra();firstDispose?.();secondDispose?.();};
   };
   // Common controls for multi-round experiments. Each round owns its DOM and audio.
   RL.rounds=(root,items,render,finish)=>{

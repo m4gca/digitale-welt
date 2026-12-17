@@ -24,6 +24,7 @@
       const current = () => promptVariants.map(([,options],i)=>options[get('prompt'+i).value] || '');
       const preview = () => {get('prompt-preview').textContent=current().filter(Boolean).join('. ').replace(/[.]{2,}/g,'.') || 'Wähle die Bausteine für den Auftrag.';write('');};
       promptVariants.forEach((_,i)=>get('prompt'+i).onchange=preview);
+      RL.poster();
       get('prompt-check').onclick=()=>{
         const fields=[0,1,2,3].map(i=>get('prompt'+i).value);
         const missing=[];
@@ -41,7 +42,7 @@
   };
 
   P.investigate = {
-    render: () => prose('<p>Der erste Entwurf zeigt einen grünen Baum. Der zweite zeigt einen blauen Baum und andere Schneeflocken. Im Team geben sich zwei Personen gegenseitig die Schuld. Schau auf die eingetragenen Einstellungen.</p>')+
+    render: () => prose('<p>Der erste Entwurf zeigt einen grünen Baum. Der zweite zeigt einen blauen Baum und einen anderen Bildausschnitt. Im Team geben sich zwei Personen gegenseitig die Schuld. Schau auf die eingetragenen Einstellungen.</p>')+
       '<div class="table-wrap"><table><caption>Vier gespeicherte Versuche</caption><thead><tr><th>Bild</th><th>Beschreibung</th><th>Startzahl</th><th>Werkzeugstand</th></tr></thead><tbody><tr><th>A</th><td>Grüner Baum</td><td>24</td><td>1</td></tr><tr><th>B</th><td>Blauer Baum</td><td>25</td><td>1</td></tr><tr><th>C</th><td>Blauer Baum</td><td>24</td><td>1</td></tr><tr><th>D</th><td>Blauer Baum</td><td>24</td><td>2</td></tr></tbody></table></div>'+
       '<div class="instrument"><h2>Wähle je zwei Bilder</h2><div class="fields">'+[
         ['Einfluss der Bildbeschreibung prüfen',[['AB','A und B'],['AC','A und C'],['CD','C und D']]],

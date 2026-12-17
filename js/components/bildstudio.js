@@ -2,15 +2,15 @@
   const {get} = RL.ui;
   const groups = [
     ['Motiv',['Seilbahn','Leuchtturm','Fahrrad','Zug']],
-    ['Stil',['Foto','Siebdruck','Pixelbild','Tusche']],
-    ['Licht',['Tageslicht','Abendrot','Dämmerung']],
+    ['Stil',['Foto','Siebdruck','Pixelbild','Tusche','Silbergelatine','Blaudruck']],
+    ['Licht',['Tageslicht','Abendrot','Dämmerung','Morgenlicht']],
     ['Ausschnitt',['Panorama','Nah dran']]
   ];
-  const imageURL = ([subject,style,light])=>RL.asset(['bahn','turm','rad','zug'][subject]+((style%2)*2+(light===1?1:0))+'.jpg');
+  const imageURL = ([subject,style,light])=>RL.asset(['bahn','turm','rad','zug'][subject]+((style===1||style===3?2:0)+(light===1?1:0))+'.jpg');
   const explanations=[
     ['Die rote Kabine, die Seile und die bewaldeten Berge gehören zum Motiv.','Der Turm steht auf einer Klippe. Die Umgebung passt zum gewählten Motiv.','Der Rahmen und die Räder sind gut erkennbar. Welches Detail verrät, dass es ein Rennrad ist?','Die Stirnseite wirkt größer als die hinteren Wagen. Die Schienen geben die Blickrichtung vor.'],
-    ['Achte auf feine Strukturen und weiche Übergänge. Das Bild im Fotostil wurde mit KI erstellt.','Der Siebdruck setzt klare Kanten und große Farbflächen ein. Sieh dir die Schatten an.','Die Szene wird erst stark verkleinert und dann ohne Glättung vergrößert. Die Kanten bilden kleine Treppen.','Wie bei einer Zeichnung mit dunkler Tinte trägt vor allem der Kontrast das Motiv. Welche Details bleiben ohne Farbe lesbar?'],
-    ['Ein blauer Himmel und helle Flächen prägen das Tageslicht.','Der Himmel färbt sich orange. Auch die Schatten und die Farben im Vordergrund ändern sich.','Ein kühler Farbton und dunklere Schatten erzeugen die blaue Stunde. Dazu legt die Simulation eine Farbschicht über das Bild.'],
+    ['Achte auf feine Strukturen und weiche Übergänge. Das Bild im Fotostil wurde mit KI erstellt.','Der Siebdruck setzt klare Kanten und große Farbflächen ein. Sieh dir die Schatten an.','Die Szene wird erst stark verkleinert und dann ohne Glättung vergrößert. Die Kanten bilden kleine Treppen.','Wie bei einer Zeichnung mit dunkler Tinte trägt vor allem der Kontrast das Motiv. Welche Details bleiben ohne Farbe lesbar?', 'Wie bei einem Schwarz-Weiß-Abzug zählt jetzt der Helligkeitsunterschied. Was passiert mit farbigen Flächen gleicher Helligkeit?', 'Diese Simulation eines Blaudrucks ersetzt die Schatten durch tiefes Blau. Vergleiche die weißen Flächen mit dem Foto.'],
+    ['Ein blauer Himmel und helle Flächen prägen das Tageslicht.','Der Himmel färbt sich orange. Auch die Schatten und die Farben im Vordergrund ändern sich.','Ein kühler Farbton und dunklere Schatten erzeugen die blaue Stunde. Dazu legt die Simulation eine Farbschicht über das Bild.', 'Eine warme Lasur hebt die Schatten an. Schau auf die Schattenrichtung. Sie bleibt gleich, obwohl die Farben wärmer werden.'],
     ['Die Umgebung bleibt im Bild und erzählt etwas über den Ort.','Der Ausschnitt vergrößert das Motiv. Vergleiche die Ränder. Was ist weggefallen?']
   ];
   RL.experiments.bildstudio = root=>{
@@ -18,9 +18,9 @@
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     root.innerHTML=`<div class="studio-panel image-studio">
       <section class="builder-controls">${RL.controls(groups)}<button id="generate">${RL.icon('magic')} Bild generieren</button>
-      <p class="studio-note">96 Kombinationen aus 16 Bildern und Effekten</p></section>
+      <p class="studio-note">192 Kombinationen aus 16 Bildern und Effekten</p></section>
       <section class="preview-panel"><div class="generated"><canvas id="output" width="760" height="504" role="img"></canvas><i id="focus-point" hidden></i></div>
-        <div class="render-meter meter" hidden><i></i></div><p id="image-status" role="status"></p><div id="prompt-words"></div><p id="effect" aria-live="polite"></p>
+        <div class="studio-phases" aria-label="Zwischenstände"></div><div class="render-meter meter" hidden><i></i></div><p id="image-status" role="status"></p><div id="prompt-words"></div><p id="effect" aria-live="polite"></p>
         <div class="hold-row"><button id="hold-image" class="secondary" disabled>Als Vergleich merken</button><button id="clear-hold" class="secondary" hidden>Verwerfen</button><span id="hold-note" role="status"></span></div>
       </section></div>
       <section class="compare"><div class="compare-copy"><h2>Ein Bildauftrag wächst</h2><p>Ergänze die Beschreibung Schritt für Schritt. Zieh dann die Linie im Bild nach links und rechts.</p>
@@ -31,17 +31,32 @@
       <section class="reading-card"><h2>Wie lenkt Text ein Bild?</h2><p>Deine Beschreibung heißt <strong>Prompt</strong>. Sie beeinflusst, welche Formen und Farben beim Berechnen wahrscheinlicher werden. Ein einzelnes Wort kann deshalb das ganze Bild verändern.</p>
       <p>Das Studio zeigt vorbereitete Bilder und berechnet Effekte wie Pixelraster und Bildausschnitt im Browser. Im nächsten Versuch kannst du selbst untersuchen, wie ein Modell ein Bild schrittweise aus einem Zufallsmuster entwickelt.</p><a href="#bilder/rauschen">Vom Rauschen zum Bild</a></section>`;
     RL.presets(root,groups,[
-      ['Küstenfahrt',2,0,0,0],['Japan im Abendrot',3,1,1,0],['Retrospiel',0,2,0,1],['Blaue Stunde',1,0,2,0],['Reisetagebuch',2,3,1,1],['Letzter Zug',3,2,2,1]
+      ['Küstenfahrt',2,0,0,0],['Japan im Abendrot',3,1,1,0],['Retrospiel',0,2,0,1],['Blaue Stunde',1,0,2,0],['Reisetagebuch',2,3,1,1],['Letzter Zug',3,2,2,1],['Dunkelkammer',2,4,0,1],['Bauplan',1,5,0,0],['Frühzug',3,0,3,0]
     ]);
     const status=get('image-status'),canvas=get('output'),ctx=canvas.getContext('2d');
     const meter=root.querySelector('.render-meter');
     const pinch=get('focus-point');
+    root.querySelectorAll('.choices:first-of-type label span').forEach((span,i)=>{
+      const pic=new Image();pic.alt='';pic.src=imageURL([i,0,0]);span.prepend(pic);
+    });
+    const phases=root.querySelector('.studio-phases');
+    phases.innerHTML=['Rauschen','Flächen','Konturen','Ergebnis'].map((title,i)=>`<button type="button" aria-pressed="${i===3}" disabled><canvas width="190" height="126"></canvas>${title}</button>`).join('');
+    const final=document.createElement('canvas');final.width=760;final.height=504;
+    const steps=[...phases.children];
+    steps.forEach((b,i)=>b.onclick=()=>{
+      ctx.imageSmoothingEnabled=true;
+      ctx.drawImage(i===3?final:b.firstChild,0,0,760,504);
+      steps.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));
+      pinch.hidden=true;hold.disabled=i!==3;
+      status.textContent=['Ein Zufallsmuster enthält noch keine erkennbare Szene.','Vergleiche Himmel, Boden und die größte Farbfläche.','Woran ist das Motiv schon zu erkennen?','Dein Bild ist fertig.'][i];
+    });
     const temp=document.createElement('canvas');
     const off=temp.getContext('2d');
     function inspect(settings) {
       get('prompt-words').innerHTML=groups.map(([label,opts],i)=>`<button data-detail="${i}" aria-pressed="false" aria-label="${label}: ${opts[settings[i]]}">${opts[settings[i]]}</button>`).join('');
       const words=root.querySelectorAll('[data-detail]');
       words.forEach((word,i)=>word.onclick=()=>{
+        if(steps[3].getAttribute('aria-pressed')!=='true')steps[3].click();
         words.forEach(b=>b.setAttribute('aria-pressed',String(word===b)));
         get('effect').textContent=explanations[i][settings[i]];
         const [x,y]=[[[50,50],[54,29],[51,66],[39,57]][settings[0]],[23,74],[77,21],[14,20]][i];
@@ -106,7 +121,7 @@
       const values=RL.settings();
       const img=new Image();
       const duration=reduced?0:2000;
-      busy=animate;
+      busy=animate;steps.forEach(b=>b.disabled=true);
       hold.disabled=discard.disabled=true;
       get('generate').disabled=animate;
       root.querySelectorAll('.choices input,.preset-bar button').forEach(radio=>radio.disabled=animate);
@@ -142,9 +157,34 @@
         brush.fillStyle=grad;brush.fillRect(0,0,w,h);
         brush.globalCompositeOperation='screen';brush.fillStyle='#0c1130';brush.fillRect(0,0,w,h);
       }
+      if(light===3){
+        brush.globalCompositeOperation='screen';brush.fillStyle='#422103';brush.fillRect(0,0,w,h);
+      }
+      if(style>=4){
+        brush.globalCompositeOperation='color';brush.fillStyle='#888';brush.fillRect(0,0,w,h);
+        brush.globalCompositeOperation='multiply';brush.fillStyle=style===4?'#f8f6f0':'#b8ced5';brush.fillRect(0,0,w,h);
+        brush.globalCompositeOperation='screen';brush.fillStyle=style===4?'#120f0c':'#052873';brush.fillRect(0,0,w,h);
+      }
+      // A fixed noise field lets students revisit exactly the same four previews.
+      const grain=document.createElement('canvas');grain.width=380;grain.height=252;
+      const pen=grain.getContext('2d'),noise=pen.createImageData(380,252),random=RL.rng(371);
+      for(let i=0;i<noise.data.length;i++)noise.data[i]=i%4===3?255:random()*255;
+      pen.putImageData(noise,0,0);
+      function stage(context,rate,w,h){
+        temp.width=Math.round(9+751*rate**3);temp.height=Math.round(temp.width*.663);
+        off.drawImage(source,0,0,temp.width,temp.height);
+        context.imageSmoothingEnabled=!pixel;
+        context.drawImage(temp,0,0,w,h);
+        context.globalAlpha=(1-rate)**1.85;
+        context.drawImage(grain,0,0,w,h);context.globalAlpha=1;
+      }
+      steps.forEach((b,i)=>{
+        b.disabled=true;b.setAttribute('aria-pressed',String(i===3));
+        stage(b.firstChild.getContext('2d'),[0,.25,.52,1][i],190,126);
+      });
       const start=performance.now();
       meter.hidden=!animate;
-      const random=RL.rng(371);
+
       function enable(){
         hold.disabled=!rendered;discard.disabled=false;
         busy=false;get('generate').disabled=false;
@@ -156,6 +196,7 @@
           ctx.imageSmoothingEnabled=!pixel;
           ctx.drawImage(source,0,0,760,504);
           canvas.setAttribute('aria-label',groups.map(([,options],i)=>options[values[i]]).join(', '));
+          final.getContext('2d').drawImage(canvas,0,0);steps.forEach(b=>b.disabled=false);
           rendered=values;enable();meter.hidden=true;
           status.textContent=animate?'Dein Bild ist fertig.':'Beispielbild';
           inspect(values);
@@ -166,21 +207,7 @@
           if(animate)RL.progress.finish('bildstudio');
           return;
         }
-        const side=Math.round(12+370*rate**3);
-        temp.width=side;temp.height=Math.round(side*.663);
-        // Draw the two layers separately. Local file URLs can block canvas pixel reads.
-        const pixels=off.createImageData(temp.width,temp.height);
-        for(let i=0;i<pixels.data.length;i+=4) {
-          pixels.data[i]=random()*255;
-          pixels.data[i+1]=random()*255;
-          pixels.data[i+2]=random()*255;
-          pixels.data[i+3]=255;
-        }
-        off.putImageData(pixels,0,0);
-        off.globalAlpha=1-(1-rate)**2;
-        off.drawImage(source,0,0,temp.width,temp.height);
-        ctx.imageSmoothingEnabled=!pixel&&rate>.7;
-        ctx.drawImage(temp,0,0,760,504);
+        stage(ctx,rate,760,504);
         meter.firstElementChild.style.width=rate*100+'%';
         const message=rate<.26?'Farbrauschen entsteht …':rate<.64?'Formen werden sichtbar …':'Die Details werden deutlicher …';
         if(status.textContent!==message)status.textContent=message;

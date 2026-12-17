@@ -159,7 +159,7 @@
       RL.mainPractice.bind(entry);
       RL.depth.bind(entry);
       RL.workshop.bind(entry);
-      RL.steps(entry);
+      RL.steps(entry);RL.contactSheet(entry);RL.printExamples(entry);
       const stop=dispose;
       const cleanup=RL.tryExample(entry);
       dispose=()=>{cleanup?.();stop();};
@@ -185,6 +185,7 @@
     navigation(topic?'themen':lab?'experimente':group);
     bindSaved(route);
     main.dataset.route = route;
+    RL.hub.loadPreviews(main);
     RL.motion?.(main);
     if(focus){window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});}
   }

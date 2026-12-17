@@ -176,7 +176,7 @@
         <div><p>Wähle das Rechteck um die Zugfront. Es ist zwei Felder breit und drei Felder hoch. In der ersten Reihe bleibt der Himmel frei.</p><p class="mask-hint"></p><button>Auswahl prüfen</button></div></div>`;
       const cells=[...stage.querySelectorAll('[aria-pressed]')];
       const marked=()=>cells.map((b,i)=>b.getAttribute('aria-pressed')==='true'?i:-1).filter(i=>i>=0);
-      cells.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')==='false'));stage.querySelector('.mask-hint').textContent=marked().length+' Felder ausgewählt';report('');});
+      cells.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')==='false'));stage.querySelector('.mask-hint').textContent=(marked().length===1?'1 Feld ausgewählt':marked().length+' Felder ausgewählt');report('');});
       stage.querySelector('.mask-demo>div:last-child button').onclick=()=>{
         const a=marked(),matches=a.filter(i=>goal.includes(i)).length;
         report(matches+' von 6 Feldern passen. '+(a.length>matches?'Entferne die Felder außerhalb der Zugfront.':''),matches===6&&a.length===6,matches!==6||a.length!==6);
@@ -222,11 +222,29 @@
     const root=document.createElement('section');
     root.className='mini-preview tint-'+(RL.topics.indexOf(entry.topic)%5);
     root.innerHTML=`<div class="example-switch" role="group" aria-label="Beispiel wählen">
-      ${examples.map((_,i)=>`<button data-example-case="${i}" aria-pressed="false">Beispiel ${i+1}<span hidden> ✓</span></button>`).join('')}</div>
+      ${examples.map((_,i)=>`<button data-example-case="${i}" aria-pressed="false">Beispiel ${i+1}<span hidden> ✓</span></button>`).join('')}<button data-visual-switch aria-pressed="false">Extra<span hidden> ✓</span></button></div>
       <div class="mini-top"><span></span><button aria-label="Beispiel neu starten">${icon('rewind')} Neu starten</button></div>
       <h2 tabindex="-1"></h2><div class="example-space"></div><div role="status" class="mini-feedback"></div>
       <button class="next-example" hidden>Weiter zu Beispiel 2 ${icon('right')}</button>`;
     body.prepend(root);
+    const extra=document.createElement('section'),home=document.createElement('div'),jump=root.querySelector('[data-visual-switch]');
+    root.append(home);home.hidden=true;home.append(extra);
+    const stopExtra=RL.investigate(extra,entry.id);
+    const depth=parent.querySelector('.depth-intro');
+    const parts=[...root.querySelectorAll('.mini-top,h2,.example-space,.mini-feedback,.next-example')];
+    function bonus(on){
+      jump.setAttribute('aria-pressed',String(on));
+      home.hidden=!on;
+      parts.forEach(n=>n.hidden=on);
+      if(!on)stopExtra();
+      if(on){
+        attempts[active]?.release?.();buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
+      }
+    }
+    jump.onclick=()=>bonus(true);
+    extra.querySelector('[data-check-visual]').addEventListener('click',()=>{
+      if(extra.querySelector('[data-result=right]'))jump.querySelector('span').hidden=false;
+    });
     const buttons=[...root.querySelectorAll('[data-example-case]')], feedback=root.querySelector('.mini-feedback');
     const next=root.querySelector('.next-example'),space=root.querySelector('.example-space');
     const attempts=[];
@@ -236,9 +254,11 @@
       RL.ui.mark(feedback,state.wrong?false:null);
       feedback.textContent=state.text;root.classList.toggle('solved',state.solved);
       buttons[active].querySelector('span').hidden=!state.solved;
-      next.hidden=active!==0||!state.solved||!!attempts[1]?.solved;
+      next.hidden=!state.solved;
+      next.innerHTML=(active===0&&!attempts[1]?.solved?'Weiter zu Beispiel 2':'Zum Extra')+' '+icon('right');
     }
     function select(i,reset=false){
+      bonus(false);
       attempts[active]?.release?.();active=i;
       const data=examples[i];
       root.dataset.example=data.kind;
@@ -256,17 +276,21 @@
           state.solved=solved;refresh();
           if(celebrate)RL.celebrate(feedback);
         });
+        RL.exampleArt(stage,data,entry.id,i);
       }else space.replaceChildren(attempts[i].stage);
       refresh();
     }
-    buttons.forEach((button,i)=>button.onclick=()=>{if(i!==active)select(i);});
-    next.onclick=()=>{select(1);root.querySelector('h2').focus();};
+    buttons.forEach((button,i)=>button.onclick=()=>{if(i!==active||!home.hidden)select(i);});
+    next.onclick=()=>{if(active===1||attempts[1]?.solved){bonus(true);jump.focus();return;}select(1);root.querySelector('h2').focus();};
     root.querySelector('.mini-top button').onclick=()=>select(active,true);
     parent.addEventListener('lesson-step',e=>{
       root.hidden=e.detail!=='aufgabe';
+      if(e.detail==='vertiefung')depth.prepend(extra);
+      else if(e.detail==='aufgabe')home.append(extra);
+      if(root.hidden)stopExtra();
       if(root.hidden)attempts[active].release?.();
     });
     select(0);
-    return ()=>attempts[active].release?.();
+    return ()=>{stopExtra();attempts[active].release?.();};
   };
 })();

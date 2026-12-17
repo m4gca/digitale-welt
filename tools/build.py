@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from shutil import copyfile
+from hashlib import sha256
 import os
 import re
 import sys
@@ -11,10 +12,11 @@ ORIGIN = "https://digitale-welt.app/"
 PUBLIC = {
     "index.html", "404.html", "assets/github.svg", "CNAME", "robots.txt", "sitemap.xml", "assets/icon.svg",
     "assets/font/dm-sans.woff2", "assets/font/OFL.txt", "assets/readme/startseite.jpg",
-    "assets/ton/tracks.js", "assets/ton/tracks-105.js", "assets/ton/tracks-120.js",
+    "assets/lab/entwurf0.jpg", "assets/lab/entwurf1.jpg", "assets/lab/entwurf2.jpg",
+    "assets/winter/szenen.js", "assets/ton/tracks.js", "assets/ton/tracks-105.js", "assets/ton/tracks-120.js",
     "assets/lab/abend.jpg", "assets/lab/feld.mp3", "assets/lab/gleis.jpg", "assets/lab/kristall.jpg",
-    "assets/lab/park.png", "assets/lab/wartebank.png", "assets/lab/markt.png",
-    "assets/lab/atelier.png", "assets/lab/rucksack.png",
+    "assets/lab/park.jpg", "assets/lab/wartebank.jpg", "assets/lab/markt.jpg",
+    "assets/lab/atelier.jpg", "assets/lab/rucksack.jpg",
     "assets/lab/ansage0.mp3", "assets/lab/ansage1.mp3", "assets/lab/ansage2.mp3",
     "assets/lab/chorus.mp3", "assets/lab/skate.jpg", "assets/lab/erde.jpg",
     "assets/werkstatt/dosen-pruefung.jpg", "assets/werkstatt/fahrrad-aushang.jpg",
@@ -26,6 +28,10 @@ PUBLIC.update(f"assets/lab/{name}{i}.jpg" for name in ("bahn", "rad", "turm", "z
 
 
 class Includes(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.groups = {"css": [], "js": []}
+
     """Only scripts and stylesheets referenced by the entry point are public."""
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
@@ -37,7 +43,27 @@ class Includes(HTMLParser):
             return
         if not re.fullmatch(pattern, path):
             raise ValueError(f"Unexpected resource: {path!r}")
+        self.groups[path.rsplit(".", 1)[1]].append(path)
         PUBLIC.add(path)
+
+    def bundle(self, index):
+        """Keep source order, isolate JS statements, and version by content."""
+        assets = {}
+        for ext, files in self.groups.items():
+            divider = "\n;\n" if ext == "js" else "\n"
+            content = divider.join((ROOT / f).read_text(encoding="utf-8") for f in files)
+            tag = '<script defer src="{}"></script>' if ext == "js" else '<link rel="stylesheet" href="{}">'
+            digest = sha256(content.encode()).hexdigest()[:14]
+            name = f"{ext}/welt-{digest}.{ext}"
+            assets[name] = content
+            for i, original in enumerate(files):
+                before = tag.format(original)
+                if index.count(before) != 1:
+                    raise ValueError(f"Check entry point for {original}")
+                index = index.replace(before, tag.format(name) if i == 0 else "")
+        index = index.replace("</title>", '</title>\n  <link rel="preload" href="assets/font/dm-sans.woff2" as="font" type="font/woff2" crossorigin>')
+        return re.sub(r"(?m)^[ \t]+\n", "", index), assets
+
 
 
 def with_analytics(index):
@@ -67,8 +93,9 @@ def build(out):
     index = (ROOT / "index.html").read_text(encoding="utf-8")
     if (ROOT / "CNAME").read_text().strip() != "digitale-welt.app":
         raise ValueError("Check CNAME before building.")
-    Includes().feed(index)
-    index = with_analytics(index)
+    includes = Includes()
+    includes.feed(index)
+    entries = set(includes.groups["js"] + includes.groups["css"])
     if f'rel="canonical" href="{ORIGIN}"' not in index:
         raise ValueError("Check the canonical domain.")
     if out.exists() and any(out.iterdir()):
@@ -83,13 +110,18 @@ def build(out):
                 raise ValueError(f"Local-only page or link detected in {name}")
             if "assets/material/" in body or "sourceMappingURL=" in body or "http://" in body:
                 raise ValueError(f"Review private, mapped or insecure resources in {name}")
+        if name in entries or name == "index.html":
+            continue
         target = out / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        if name == "index.html":
-            target.write_text(index, encoding="utf-8")
-        else:
-            copyfile(source, target)
-    print(f"{len(PUBLIC)} files for {ORIGIN} in {out}")
+        copyfile(source, target)
+    index, assets = includes.bundle(index)
+    for name, content in assets.items():
+        target = out / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+    (out / "index.html").write_text(with_analytics(index), encoding="utf-8")
+    print(f"{len(PUBLIC - entries) + len(assets)} files for {ORIGIN} in {out}")
 
 
 if __name__ == "__main__":

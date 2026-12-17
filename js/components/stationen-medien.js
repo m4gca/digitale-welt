@@ -1,26 +1,76 @@
 (() => {
   const {games,options,choose}=RL.station;
   const list=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
-  function landscape(seed,night,snow) {
-    // Keep the random stream independent of the two styling controls.
-    let x=seed+17;
-    const random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
-    random();
-    const sun=42+random()*273;
-    const ridge=list(5,i=>{
-      const a=i*85-14,h=32+random()*69;
-      return `<path d="M${a-72} 150 L${a} ${h}l91 ${150-h}Z" fill="${night?'#5353ac':'#43689e'}"/>
-        <path d="M${a} ${h}l91 ${150-h}h-84Z" fill="${night?'#393776':'#284872'}"/>
-        <path d="M${a} ${h}l${91*snow/100} ${(150-h)*snow/100}l${-65*snow/100} -5 -8 6 -10 -4 -${98*snow/100} 3Z" fill="${night?'#b0c1ff':'#fff'}" opacity="${snow?1:0}"/>`;
-    });
-    const forest=list(26,i=>{const h=10+random()*38;return `<path d="M${i*15-8} 149l11 -${h} 11 ${h}Z"/>`;});
-    return `<svg viewBox="0 0 360 218" role="img" aria-label="Bergsee · Startzahl ${seed}, ${night?'Nacht':'Tag'}, Schnee ${snow}"><path fill="${night?'#222458':'#ffce98'}" d="M0 0h360v218H0z"/>
-      ${night?list(32,()=>`<circle cx="${random()*360}" cy="${random()*74}" r="1" fill="#fff"/>`):''}
-      <circle cx="${sun}" cy="40" r="22" fill="${night?'#fffbd9':'#ff7141'}"/>${ridge}
-      <g fill="#132c43">${forest}</g><path fill="${night?'#34347d':'#65b4bb'}" d="M0 148h360v71H0Z"/>
-      <g opacity=".58" stroke="#fff4ba">${list(10,i=>`<path d="M${sun-12+Math.sin(i)*7} ${151+i*6}h${20+i}"/>`)}</g>
-      <path d="M0 153l69 8 -50 12 95 14 112 31H0M360 167l-82 21 41 9-58 21h99" fill="#17283c"/>
-      <g fill="#16293a"><path d="M22 179l17-72 17 72Zm266 12 13-59 13 59Zm25 0 14-93 14 93Z"/></g></svg>`;
+  // Three independently seeded terrain layers. Time of day never moves a summit.
+  function landscape(canvas,seed,night,snow){
+    const W=840,H=510,shore=332,ctx=canvas.getContext('2d');
+    canvas.width=W;canvas.height=H;
+    canvas.setAttribute('aria-label',`Bergsee · Startzahl ${seed}, ${night?'Nacht':'Tag'}, Schnee ${snow}`);
+    const gradient=(top,base,colors)=>{
+      const g=ctx.createLinearGradient(0,top,0,base);
+      colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;
+    };
+    const rect=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
+    const dot=(color,x,y,r)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();};
+    const path=(color,points)=>{
+      ctx.beginPath();points.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    };
+    const sky=RL.rng(seed*10+2),sun=95+sky()*650;
+    rect(gradient(0,shore,night?['#121836','#33578b','#8872a2']:['#63b2c2','#f9dcad','#ffad73']),0,0,W,H);
+    if(night)for(let i=0;i<180;i++)dot('#fffbe5a0',sky()*W,sky()*228,.2+sky()*1.35);
+    const halo=ctx.createRadialGradient(sun,90,25,sun,90,180);
+    halo.addColorStop(0,night?'#e1e9ff34':'#ffe6a4be');halo.addColorStop(1,'#ffecbe00');
+    rect(halo,0,0,W,H);dot(night?'#fffae1':'#fff7ce',sun,90,38);
+    const ridge=(layer,base,range)=>{
+      const rng=RL.rng(seed*19+layer),points=new Float32Array(W);
+      for(let span=270;span>1;span=Math.floor(span*.5)){
+        const amp=range*(span/270)**.78;
+        let a=rng(),b=rng(),x0=-Math.floor(rng()*span);
+        for(let x=0;x<W;x++){
+          if(x-x0>=span){x0+=span;a=b;b=rng();}
+          points[x]+=amp*(.5-a+(a-b)*(x-x0)/span);
+        }
+      }
+      return points.map(y=>base+y);
+    };
+    const edge=ridge(1,182,155),mid=ridge(2,234,103),near=ridge(3,292,60);
+    const tree=(x,y,h,c)=>{
+      rect(c,x-h*.016,y-h,h*.032,h);
+      for(let j=1;j<=7;j++){
+        const dy=h*j/8,w=h*(j+1)*.025;
+        path(c,[[x,y-h+dy*.6-h*.1],[x-w,y-h+dy],[x,y-h+dy*.93],[x+w,y-h+dy*.985]]);
+      }
+    };
+    const rng=RL.rng(seed*5+17);
+    for(const [i,profile] of [edge,mid,near].entries()){
+      const color=(night?['#405481','#25365f','#0f2136']:['#778593','#3e6674','#163f45'])[i];
+      const dark=(night?['#26375a','#18294c','#12243b']:['#566978','#255163','#1e4344'])[i];
+      for(let x=0;x<W;x++){
+        const y=profile[x],slope=profile[Math.min(W-1,x+13)]-profile[Math.max(0,x-13)];
+        rect(slope>3?dark:color,x,y,1.1,shore-y+1);
+        if(!i){
+          const h=Math.max(0,(215-y)*snow/95+snow*.11+slope*.4)*(.68+rng()*.32);
+          rect(slope>3?(night?'#8297c0':'#bcd3d5'):(night?'#c2d4eb':'#fff3dc'),x,y,1.1,snow?h:0);
+        }
+        if(i===2&&x%3===0)tree(x,y+5,9+25*rng(),color);
+      }
+    }
+    const reflected=document.createElement('canvas');
+    reflected.width=W;reflected.height=shore;reflected.getContext('2d').drawImage(canvas,0,0);
+    rect(night?'#163255':'#438996',0,shore,W,H-shore);ctx.globalAlpha=.54;
+    for(let i=0;i<H-shore;i++)ctx.drawImage(reflected,0,shore-i-1,W,1,(rng()-.5)*(i*.14+3),shore+i,W,1);
+    ctx.globalAlpha=1;
+    for(let i=0;i<360;i++)rect(i%2?'#ffffff3d':'#08183130',rng()*W,shore+rng()*180,rng()*53,1.2);
+    for(let i=0;i<28;i++)rect('#fff3bc99',sun+(rng()-.6)*58,shore+6*rng()*28,rng()*37,1.8);
+    const pine=night?'#0c182c':'#102f35';
+    path(pine,[[0,381],[65,404],[118,398],[226,451],[348,493],[510,491],[675,420],[751,409],[840,366],[840,510],[0,510]]);
+    for(let i=0;i<29;i++){
+      const d=rng()*240,x=i%2?d:840-d;
+      tree(x,429+d*.31,(70+rng()*252)*(1-d/277),pine);
+    }
+    const image=ctx.getImageData(0,0,W,H),data=image.data;
+    for(let k=0;k<data.length;k+=4){const v=(rng()-.5)*12;data[k]+=v;data[k+1]+=v;data[k+2]+=v;}
+    ctx.putImageData(image,0,0);
   }
   games.bilder={
     missions:[
@@ -31,14 +81,15 @@
     explain:'Hier zeichnet ein kleines Programm Berge aus Zufallszahlen. Ein Diffusionsmodell beginnt mit Rauschen und nutzt die Beschreibung bei vielen Rechenschritten. Motiv und Farbe sind dort weniger sauber getrennt als in dieser Zeichnung.',
     mount({round:r,board,controls,dirty,$}){
       const target=r===2?9:6;
-      board.innerHTML=`<div class="st-ref">${landscape(target,r===2,40)}<b>Vorlage</b></div><div class="st-print"></div>`;
+      board.innerHTML=`<div class="st-ref"><canvas role="img"></canvas><b>Vorlage</b></div><div class="st-print"><canvas role="img"></canvas></div>`;
+      landscape(board.querySelector(".st-ref canvas"),target,r===2,40);
       controls.innerHTML=`<label>Startzahl <output></output><input type="range" min="1" max="10" value="${r?6:1}"></label>
       <label>Schnee <output></output><input type="range" min="0" max="60" step="10" value="40"></label><div class="st-options">${options(['Tag','Nacht'],r===2?1:0)}</div>`;
       const [seed,snow]=controls.querySelectorAll('input');
       let night=r===2;
       function draw(){
         dirty();[seed,snow].forEach(s=>s.previousElementSibling.textContent=s.value);
-        $('.st-print').innerHTML=landscape(+seed.value,night,+snow.value);
+        landscape($('.st-print canvas'),+seed.value,night,+snow.value);
       }
       choose($('.st-options'),v=>{night=!!v;draw();});
       controls.oninput=draw;draw();
@@ -53,7 +104,7 @@
     ],
     explain:'Eine Maske legt fest, wo eine Bearbeitung sichtbar wird. Hier wird geprüft, wo der Blauanteil im Bild deutlich höher als Rot und Grün ist. Die Ortsmaske schränkt diese Auswahl ein. Ein Farbfilter dreht die Farbtöne darin. Beim Inpainting würde ein Modell für die freigegebene Fläche neue Bildinhalte berechnen.',
     mount({board,controls,round:r,dirty,$}){
-      const img=RL.asset('rucksack.png');
+      const img=RL.asset('rucksack.jpg');
       board.innerHTML=`<div class="bag-frame"><svg aria-hidden="true" class="st-defs" width="0" height="0"><defs>
         <filter id="st-blue" color-interpolation-filters="sRGB">
           <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -2 -2 4 0 -0.035" />

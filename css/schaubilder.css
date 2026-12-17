@@ -1,0 +1,38 @@
+.lesson-drawing{display:block;width:100%;height:auto;background:#f7f5eb;border-radius:14px;overflow:hidden;font-family:inherit}
+.lesson-visual,.mini-case.illustrated{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(16px,2.4vw,36px)}
+.mini-case.illustrated{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.lesson-visual{margin:1.25rem 0;background:white;padding:clamp(12px,1.6vw,22px);border-radius:18px}
+.lesson-visual figcaption{font-size:1rem;color:var(--ink);text-align:left;line-height:1.45}
+.lesson-visual figcaption p{margin:1rem 0 0;min-height:4.35em}
+.lesson-visual [role=group]{display:flex;flex-wrap:wrap;gap:.45rem}
+.tech-case .lesson-visual button{border-radius:1.5rem;min-height:44px;font-size:.95rem;line-height:1.2}
+.tech-case .lesson-visual button[aria-pressed=true]{color:white;background:#2c43b6;border-color:#2c43b6}
+.example-plate>.lesson-drawing{flex:none;width:min(36%,235px)}
+.detect .example-plate>.lesson-drawing{width:100%;max-width:330px}
+@media(max-width:800px){
+ .lesson-visual,.mini-case.illustrated{grid-template-columns:100%;gap:1rem}
+ .lesson-visual figcaption p{min-height:0;margin-top:.7rem}
+ .mini-case.illustrated .lesson-drawing,.lesson-visual .drawing-slot{max-width:510px;margin:auto}
+ .lesson-visual [role=group]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tech-case .lesson-visual button{border-radius:.8rem;text-align:center;padding:.5rem .3rem;hyphens:auto}
+ .example-plate>.lesson-drawing{width:100%;max-width:340px;margin:0 auto .8rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ .lesson-drawing{animation:swap-sheet .27s ease-out}
+ .scan-line{animation:pass-reader 1.4s ease-in-out 2 alternate}
+ .grip{animation:grip-test 1.2s ease-out 2 alternate}
+ .beam-pop{animation:draw-in .45s ease-out;transform-origin:center;transform-box:fill-box}
+ @keyframes swap-sheet{from{opacity:.42;translate:0 3px}}
+ @keyframes pass-reader{0%{translate:0 -20px}100%{translate:0 21px}}
+ @keyframes grip-test{0%{translate:0 -18px}70%,100%{translate:0 0}}
+ @keyframes draw-in{from{opacity:.25;scale:.92}}
+}
+.tech-case button.drawing-slot,.tech-case button.drawing-slot:not(:disabled):hover{position:relative;display:block;width:100%;padding:0;border:0;background:#f7f5eb;cursor:zoom-in}
+.drawing-slot::after{content:"+";display:grid;place-items:center;position:absolute;right:-5px;top:-6px;background:white;color:#1f3081;border:1px solid #dfe3ed;border-radius:50%;width:26px;height:26px;font-size:1.25rem}
+.drawing-dialog{width:min(94vw,1060px);padding:0;border:0;border-radius:18px;color:var(--ink);background:white;max-width:94vw;max-height:92dvh}
+.drawing-dialog::backdrop{background:#101323d9}
+.drawing-dialog header{display:flex;align-items:center;justify-content:space-between;padding:.6rem 1rem;gap:.8rem;position:sticky;top:0;background:white;z-index:1}
+.tech-case .drawing-dialog button{width:44px;height:44px;padding:0;text-align:center;border-radius:50%;font-size:1.4rem}
+.drawing-dialog>div{overflow:auto}
+.drawing-dialog .lesson-drawing{min-width:450px;border-radius:0}
+.drawing-dialog>p{margin:0;padding:1rem}

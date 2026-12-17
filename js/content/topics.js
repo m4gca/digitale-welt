@@ -6,12 +6,12 @@
       listing('rauschen','Wie wird aus Rauschen ein Bild?','Schau dir die Zwischenbilder an.','Simulation','diffusion',{sources:['ddpm','ldm','ddim']}),
       listing('prompt','Ein brauchbarer Auftrag für ein Titelbild','Baue eine Bildbeschreibung, die auch jemand anderes verwenden kann.','Baukasten','prompt',{sources:['ldm']}),
       listing('versuchsplan','Warum ist Bild B anders?','Finde die Testreihe, bei der du eine Änderung wirklich zuordnen kannst.','Fehlersuche','investigate'),
-      listing('bildserie','Welche Motive wiederholen sich?','Vergleiche eine ganze Bildserie mit zwei Beschreibungen.','Bildserie','contact'),
+      listing('bildserie','Wie viel Auswahl steckt in einer Bildserie?','Vergleiche eine ganze Bildserie mit zwei Beschreibungen.','Bildserie','contact'),
       listing('bildpruefung','Ein Vereinsplakat vor dem Druck prüfen','Entscheide anhand der Vorgaben, welche Entwürfe sich drucken lassen.','Druckprobe','poster')
     ]},
     {id:'bearbeiten',label:'Bilder bearbeiten', title:'Welche Stelle darf sich ändern?',description:'Wenn der Rest eines Bildes bleiben soll, brauchst du einen Weg, ihn zu schützen.',start:'maske',entries:[
       listing('maske','Das Geschenk umfärben','Markiere die Stelle und vergleiche die Änderung mit dem Original.','Bildbearbeitung','mask',{sources:['edit','img']}),
-      listing('wegewahl','Wann lohnt sich ein neuer Entwurf?','Wähle für vier echte Aufträge einen passenden Bearbeitungsweg.','Auftragskarten','workflow',{sources:['edit','img']}),
+      listing('wegewahl','Wann lohnt sich ein neuer Entwurf?','Wähle für sechs Aufträge einen passenden Bearbeitungsweg.','Auftragskarten','workflow',{sources:['edit','img']}),
       listing('reihenfolge','Ein bestehendes Plakat korrigieren','Stelle die Arbeitsschritte in eine sinnvolle Reihenfolge.','Sortieraufgabe','order'),
       listing('vergleich','Eigene Bilder auf Änderungen prüfen','Schiebe die Trennlinie über zwei Versionen.','Vergleichswerkzeug','wipe'),
       listing('bildcheck','Eine Bearbeitung abnehmen','Prüfe Original, neue Version und Änderungswunsch gemeinsam.','Abnahme','inspection'),

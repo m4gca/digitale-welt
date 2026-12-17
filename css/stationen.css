@@ -174,7 +174,7 @@
 .st-board .st-listen:not(:disabled):hover{color:#152451}
 
 .atelier-link{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(1.2rem,4vw,3.8rem);align-items:center;margin:3.2rem 0;background:#ffedc6;border-radius:22px;overflow:hidden}
-.atelier-link img{display:block;width:100%;transition:transform .35s ease}
+.atelier-link img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;transition:transform .35s ease}
 .atelier-link div{padding:1.6rem 2rem 1.6rem 0}
 .atelier-link h2{font-size:clamp(1.6rem,3vw,2.7rem);margin:.65rem 0}
 .atelier-link small{font-weight:750;color:#794115}

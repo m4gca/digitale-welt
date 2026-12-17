@@ -88,6 +88,7 @@ RL.insight=entry=>{
   root.innerHTML=`<div class="tech-lead">${RL.station.art(id)}<div><h2>${name}</h2><p>${story}</p></div></div>
     <h3>${question}</h3><div class="st-options">${RL.station.options([a,b],-1)}</div>
     <div role="status" class="tech-why"></div><a href="#${id}">Experiment · ${RL.stations[id][0]} →</a>`;
+  RL.visual(root,entry.id);
   RL.numbers(entry.id,root);
   RL.station.choose(root.querySelector('.st-options'),i=>{
     const why=root.querySelector('.tech-why');

@@ -29,6 +29,7 @@
         <div class="lanes">${tracks.map((name,i)=>`<div class="lane"><button data-mute="${i}" aria-pressed="false" disabled>${name}<small>An</small></button><canvas width="820" height="112" aria-hidden="true"></canvas></div>`).join('')}</div>
         <div class="transport"><button id="listen" disabled>${icon('play')} Abspielen</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position im Track" disabled><output id="position">0:00</output></div>
         <div class="mix-faders">${tracks.map((name,i)=>`<label>${name}<output>100 %</output><input type="range" min="0" max="100" value="100" data-level="${i}" aria-label="Lautstärke ${name}"></label>`).join('')}</div>
+        <div class="mix-snapshot"><button id="keep-mix" disabled>Mix A merken</button><button id="switch-mix" disabled>Mix A hören</button></div>
         <p id="music-state" role="status">Erstelle einen Track und hör dir die drei Spuren an.</p>
       </section></div>
       <section class="reading-card"><h2>Wie verändert sich dein Mix?</h2>
@@ -120,7 +121,28 @@
       const limit=Math.max(.001,...peaks);
       return peaks.map(value=>value/limit);
     }
+    let mixA,mixB,inA=false;
+    const remember=get('keep-mix'),swap=get('switch-mix');
+    const capture=()=>({mute:[...muted],gain:[...levels]});
+    function setMix(mix){
+      muteButtons.forEach((b,i)=>{
+        const el=root.querySelector('[data-level="'+i+'"]');
+        el.value=Math.round(mix.gain[i]*100);el.oninput();
+        if(muted[i]!==mix.mute[i])b.click();
+      });
+    }
+    remember.onclick=()=>{
+      mixA=capture();swap.disabled=false;inA=false;swap.textContent='Mix A hören';
+      status.textContent='Mix A ist gemerkt. Stelle die Lautstärken für B ein und wechsle dann während der Wiedergabe hin und her.';
+    };
+    swap.onclick=()=>{
+      if(!inA)mixB=capture();else mixA=capture();
+      inA=!inA;setMix(inA?mixA:mixB);
+      swap.textContent=inA?'Mix B hören':'Mix A hören';
+      status.textContent='Mix '+(inA?'A':'B')+' · '+tracks.map((name,i)=>name+' '+(muted[i]?'stumm':Math.round(levels[i]*100)+' %')).join(' · ');
+    };
     function controls(disabled) {
+      remember.disabled=disabled||!buffers.length;swap.disabled=true;swap.textContent='Mix A hören';inA=false;
       active=disabled;
       compose.disabled=disabled;
       root.querySelectorAll('.choices input,.preset-bar button').forEach(el=>el.disabled=disabled);

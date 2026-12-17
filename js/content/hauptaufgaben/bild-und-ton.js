@@ -53,12 +53,12 @@
 
   add('bildserie', 'Wiederhole den Vergleich mit einer zweiten Reihe',
     'Sechs ähnliche Ergebnisse geben einen besseren Eindruck als ein einziges. Trotzdem gilt deine Beobachtung erst für diese Startzahlen und diese Einstellungen.',
-    ['Erzeuge eine Reihe mit 24 als erster Startzahl. Lies die Zahl verschiedener Motive. Wähle gegebenenfalls zwei Positionen mit gleichem Motiv und vergleiche die Startzahlen.',
+    ['Lass die Szene offen und beginne bei 24. Suche alle Bilder, auf denen der Baum rechts steht. Welcher Hintergrund lässt links genug Platz für weiße Schrift?',
      'Lass bei der zweiten Reihe die Startzahl stehen und wechsle nur die Beschreibung. Vergleiche dieselbe Position in beiden Reihen. Achte auf Farbe und auf den Bildaufbau.',
-     'Wechsle nun bei gleichbleibendem Text den Startbereich auf 100 bis 105. Ist deine Aussage über die Vielfalt für beide Reihen richtig? Beschreibe sie so, dass jemand sie nachprüfen kann.'],
+     'Wähle nun „Am Fenster“ und erzeuge eine neue Reihe. Finde die beiden Startzahlen in der ersten Reihe wieder. Was hat die Wahl des Ortes eingeschränkt?'],
     reflect('Eine Serie richtig beschreiben',
       'Jemand möchte die Aussage „Neue Startzahl erzeugt immer ein neues Motiv“ auf eure Karten schreiben. Formuliere eine genauere Aussage, die eine Beobachtung aus deinen Reihen und eine Grenze des Versuchs enthält.',
-      '„Bei sechs Startzahlen aus demselben Bereich erhielten wir in dieser Simulation mehrere Motive. Einzelne Motive wiederholten sich. Ob das in einer anderen Bildsoftware ähnlich ist, haben wir mit dieser Reihe nicht geprüft.“ Ergänze die Zahl aus deinem Versuch.'));
+      '„Wir konnten zwischen drei Orten mit je zwei Ansichten wählen. Die sechs Startzahlen wurden für diesen Vergleich ausgesucht. Daraus folgt keine Garantie für andere Bildgeneratoren.“'));
 
   add('bildpruefung', 'Entscheide nach Lesbarkeit und Freigabe',
     'Ein Plakat muss nicht nur aus der Nähe überzeugen. Verbindliche Angaben müssen stimmen, und mit der Freigabe muss klar sein, welches Bild oder Logo ihr verwenden dürft.',

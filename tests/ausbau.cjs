@@ -93,8 +93,8 @@ module.exports=async function testNewContent({page,go,click,sections}){
   assert(await page.locator('#frozen').isHidden());
   const labels=await page.evaluate(async()=>{
     const seen=new Set(),canvas=document.getElementById('output');
-    for(let i=0;i<96;i++){
-      const values=[Math.floor(i/24),Math.floor(i/6)%4,Math.floor(i/2)%3,i%2];
+    for(let i=0;i<192;i++){
+      const values=[Math.floor(i/48),Math.floor(i/8)%6,Math.floor(i/2)%4,i%2];
       [...document.querySelectorAll('.choices')].forEach((el,j)=>el.querySelectorAll('input')[values[j]].checked=true);
       const gen=document.querySelector('#generate');gen.click();
       while(gen.disabled)await new Promise(r=>requestAnimationFrame(r));
@@ -103,7 +103,7 @@ module.exports=async function testNewContent({page,go,click,sections}){
     }
     return seen.size;
   });
-  assert.equal(labels,96);
+  assert.equal(labels,192);
   await go('musikstudio');
   await press('[data-preset="2"]');
   assert.deepEqual(await page.evaluate(()=>RL.settings()),[2,1,2]);
@@ -122,5 +122,5 @@ module.exports=async function testNewContent({page,go,click,sections}){
   }
   assert.equal(mixes.size,27);
   await go('fortschritt');
-  console.log('PASS: 96 verschiedene Bildaufträge, 27 abspielbare Musikmixe und Lautstärke.');
+  console.log('PASS: 192 verschiedene Bildaufträge, 27 abspielbare Musikmixe und Lautstärke.');
 };

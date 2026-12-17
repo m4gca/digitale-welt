@@ -2,6 +2,6 @@
   "name": "digitale-welt",
   "private": true,
   "version": "5.0.0",
-  "scripts": {"test:browser": "node tests/browser.cjs && node tests/stationen.cjs && node tests/quiz.cjs"},
+  "scripts": {"test:browser": "node tests/browser.cjs && node tests/stationen.cjs && node tests/quiz.cjs && node tests/ansichten.cjs && node tests/schaubilder.cjs"},
   "devDependencies": {"playwright": "1.62.1"}
 }

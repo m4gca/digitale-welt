@@ -163,7 +163,7 @@
     explain:'Die fünf Stationen zeigen verschiedene Fehlerquellen. Ein Modell liefert einen Entwurf, ein Sensor liefert Messwerte und ein Programm gibt Befehle. Bei der Fehlersuche hilft der Vergleich zwischen Eingang und Ausgang jedes Geräts.',
     mount({board,controls,round:r,dirty,$}){
       const order=[3,0,4,2,1],row=rooms[order[r]];let device=-1,answer=-1;
-      board.innerHTML=`<div class="st-map"><img src="${RL.asset('atelier.png')}" alt="Studio mit Bildschirm, Kamera, Mischpult, Transportroboter und Greifarm">${rooms.map(([x,y,name],i)=>`<button class="st-pin" data-opt="${i}" style="left:${x}%;top:${y}%" aria-label="${i+1} · ${name}" aria-pressed="false">${i+1}</button>`).join('')}</div><p class="st-location" role="status">Wähle ein Gerät im Bild.</p><small>KI-Illustration · fiktives Studio</small>`;
+      board.innerHTML=`<div class="st-map"><img src="${RL.asset('atelier.jpg')}" alt="Studio mit Bildschirm, Kamera, Mischpult, Transportroboter und Greifarm">${rooms.map(([x,y,name],i)=>`<button class="st-pin" data-opt="${i}" style="left:${x}%;top:${y}%" aria-label="${i+1} · ${name}" aria-pressed="false">${i+1}</button>`).join('')}</div><p class="st-location" role="status">Wähle ein Gerät im Bild.</p><small>KI-Illustration · fiktives Studio</small>`;
       controls.innerHTML='<div class="st-options">'+options(row[4],-1)+'</div>';
       choose($('.st-map'),i=>{dirty();device=i;$('.st-location').textContent=rooms[i][2];});
       choose($('.st-options'),i=>{dirty();answer=i;});

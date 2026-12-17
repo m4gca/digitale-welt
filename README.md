@@ -20,7 +20,7 @@ Jede Nummer in der Auswertung führt zurück zum eigenen Tipp, zur Erklärung un
 
 | Experiment | Erster Versuch | Zweiter Versuch |
 | --- | --- | --- |
-| **Bildstudio** | Mit sechs Vorlagen oder frei starten. 96 Varianten entstehen aus Motiv, Stil, Licht und Ausschnitt. Zwei eigene Fassungen lassen sich direkt am Regler vergleichen. | [Foto retuschieren](https://digitale-welt.app/#bildstudio/plus) · Mit einer kreisförmigen Maske einen Aufkleber entfernen und das Logo schützen. |
+| **Bildstudio** | Mit neun Vorlagen oder frei starten. 192 Varianten entstehen aus Motiv, Stil, Licht und Ausschnitt. Zwei eigene Fassungen lassen sich direkt am Regler vergleichen. | [Foto retuschieren](https://digitale-welt.app/#bildstudio/plus) · Mit einer kreisförmigen Maske einen Aufkleber entfernen und das Logo schützen. |
 | **Musikstudio** | Lo-Fi, House oder Breakbeat auswählen und 27 Arrangements ausprobieren. Lautstärke und Stummschaltung sind für jede Spur getrennt regelbar. | [Beat programmieren](https://digitale-welt.app/#musikstudio/plus) · Drei Muster hören und in einem Raster mit 24 Feldern nachbauen. |
 | **Wortvorhersage** | In vier Sätzen das nächste Wort tippen. Balken zeigen, wie sich die Verteilung mit dem Satzanfang ändert. | [Zufall steuern](https://digitale-welt.app/#wortspiel/plus) · Temperatur verändern und die berechneten Chancen mit eigenen Ziehungen vergleichen. |
 | **Dein Feed** | Drei Interessen mit einem Herz markieren und beobachten, welche Beiträge verschwinden. Eine zweite Sortierung bringt die Vielfalt zurück. | [Zwei Feeds vergleichen](https://digitale-welt.app/#feed/plus) · Dieselben Klicks nach zwei Regeln auswerten. |
@@ -36,6 +36,22 @@ Jede Nummer in der Auswertung führt zurück zum eigenen Tipp, zur Erklärung un
 | Welcher Bereich darf sich ändern? | Wie klingt der Loop? |
 | --- | --- |
 | ![Foto mit verschiebbarer Maske, rotem Aufkleber und geschütztem Logo](assets/readme/retusche.jpg) | ![Beat-Editor mit drei Spuren und acht Schritten](assets/readme/beat.jpg) |
+
+## Was ändert sich wirklich?
+
+![Vier Phasen einer Bildsimulation mit Seilbahn und Bergkulisse](assets/readme/bildstudio-varianten.jpg)
+
+Im **Bildstudio** lassen sich Rauschen, Farbflächen, Konturen und das fertige Motiv nach der Berechnung noch einmal öffnen. Bei der Plakatgestaltung zeigt eine verschiebbare Textebene, ob die Überschrift das Motiv verdeckt.
+
+Im **Variantenstudio** bleiben zwei Fassungen nebeneinander liegen. Die gelbe Differenzkarte verrät, wo sich einzelne Bildpunkte geändert haben. Die letzten fünf Versuche lassen sich im selben Durchgang zurückholen und als PNG sichern.
+
+![Variantenvergleich mit kontrollierter Änderung der Geschenkfarbe und Differenzkarte](assets/readme/variantenstudio.jpg)
+
+In allen **47 Aufgaben** öffnet der Reiter **Extra** einen weiteren Fall. Unter **Vertiefen** steht derselbe Versuch mit der bisherigen Auswahl. Jedes der **acht Experimente** ergänzt einen eigenen Fall. Diese 55 Übungen lassen sich beliebig wiederholen, ohne den bisherigen Lernstand zu verändern.
+
+Im **Musikstudio** kann man die Lautstärken und stummen Spuren für Mix A festhalten, Mix B einstellen und während der Wiedergabe umschalten. In der Hörprobe machen einzelne Töne, Pausen und die mitlaufende Markierung Unterschiede zwischen zwei Melodien sichtbar.
+
+![Zwei abspielbare Tonfolgen mit einer markierten Abweichung im siebten Schritt](assets/readme/hoerprobe.jpg)
 
 ## Zehn Technikstationen mit 32 Aufträgen
 
@@ -81,13 +97,20 @@ Die veröffentlichte Website nutzt [Cloudflare Web Analytics](https://www.cloudf
 
 Quizantworten, Texteingaben und selbst ausgewählte Bilder gehören nicht zum gespeicherten Stand. Die Website verwendet keine Werbenetzwerke oder KI-API. Beim Aufruf über GitHub Pages protokolliert GitHub nach [eigenen Angaben](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) die IP-Adresse für Sicherheitszwecke.
 
+## Zwei Ansichten, eine Frage
+
+![Der Sensor verpasst einen Blitz zwischen zwei Aufnahmen. Beide Zeitpunkte lassen sich vergleichen.](assets/readme/sensor.jpg)
+
 ## Wie die Simulationen funktionieren
 
-- Das Bildstudio kombiniert 16 vorbereitete Bilder von vier Motiven mit Ausschnitten, Pixelrastern und Farbeffekten. Eine Canvas-Animation macht den Weg vom Rauschen zu sichtbaren Details anschaulich. Weitere Übungen zeigen Startzahlen, Masken und die Wirkung unterschiedlicher Bearbeitungsverfahren.
+- Das Bildstudio kombiniert 16 vorbereitete Bilder von vier Motiven mit Ausschnitten, Pixelrastern und Farbeffekten. Eine Canvas-Animation macht den Weg vom Rauschen zu sichtbaren Details anschaulich. Das Ergebnis stammt aus einer vorab erzeugten Vorlage.
+- Beim Wintervergleich führt jede der sechs Startzahlen zu einem eigenen Wintermotiv. Mit festgelegtem Ort bleiben zwei Startzahlen zur Wahl. Über 24 Schritte schätzt der Browser aus vier Ausschnitten des gewählten Motivs einen Bildaufbau. Die Rechnung arbeitet auf 36 × 24 Werten pro Farbkanal. Die Ausgabe mit 864 × 576 Bildpunkten nutzt die Details des ausgewählten Motivs. Farbwechsel, Masken und der pixelgenaue Vergleich laufen lokal. Der Bergsee entsteht separat durch eine Zeichnung aus berechneten Höhenprofilen, Spiegelungen und Schatten.
 - Das Musikstudio setzt 27 Arrangements aus 63 eigens erzeugten Tonspuren zusammen. Web Audio synchronisiert die Spuren, steuert die Lautstärke und liefert die Daten für den Equalizer. Das [Python-Skript für die Musik](tools/musik.py) enthält die Komposition und Klangsynthese mit NumPy und FFmpeg.
 - Die Wortvorhersage nutzt je 20 beispielhafte Fortsetzungen. Die Feed-Simulation sortiert sechs Beiträge nach einer nachvollziehbaren Regel. Beide Beispiele vereinfachen die Arbeitsweise großer Modelle und Plattformen.
 
-Die modulare Fassung läuft als statische Website auf GitHub Pages. Kapitel und Aufgaben liegen in [js/content](js/content), die interaktiven Werkzeuge in [js/components](js/components) und die Gestaltung in [css](css). Der [Einzeldatei-Export](tests/export-standalone.py) bündelt Inhalte, Medien und Schriften zum Offline-Lernen. Die [Browsertests](tests/browser.cjs) prüfen 80 Ansichten der Pages-Fassung in acht Bildschirmformaten. Der [zusätzliche Test](tests/ausbau.cjs) löst alle neuen Einstiege und prüft jede Bild- und Musikkombination. Die [Tests der Zusatzversuche](tests/zusatz.cjs) spielen alle 21 neuen Runden und beide Feed-Aufträge durch. Der [Quiztest](tests/quiz.cjs) prüft alle 20 Runden, die Medien, die Auswertung und die Rückmeldung bei einer korrigierten Antwort.
+In jeder der 47 Aufgaben zeigt **Verstehen** dasselbe Beispiel in zwei Ansichten. Beim Sensor verschiebt sich der Lichtblitz zwischen den Aufnahmen. Im Lager lässt sich der Beleg mit den automatisch erkannten Feldern vergleichen. Der [Bildtest](tests/schaubilder.cjs) prüft die Umschalter und vergleicht die Bildpunkte aller Startzahlen.
+
+Die modulare Fassung läuft als statische Website auf GitHub Pages. Kapitel und Aufgaben liegen in [js/content](js/content), die interaktiven Werkzeuge in [js/components](js/components) und die Gestaltung in [css](css). Der Pages-Build fasst Skripte und Stile in je einer Datei mit inhaltsabhängigem Namen zusammen. Die Bildvorlagen und Tonspuren der Studios laden erst bei Bedarf. Der [Einzeldatei-Export](tests/export-standalone.py) bündelt Inhalte, Medien und Schriften zum Offline-Lernen. Die [Browsertests](tests/browser.cjs) prüfen 80 Ansichten der Pages-Fassung in acht Bildschirmformaten. Der [zusätzliche Test](tests/ausbau.cjs) löst alle neuen Einstiege und prüft jede Bild- und Musikkombination. Die [Tests der Zusatzversuche](tests/zusatz.cjs) spielen alle 21 neuen Runden und beide Feed-Aufträge durch. Der [Quiztest](tests/quiz.cjs) prüft alle 20 Runden, die Medien, die Auswertung und die Rückmeldung bei einer korrigierten Antwort.
 
 ## Veröffentlichung
 
@@ -95,13 +118,15 @@ Die modulare Fassung läuft als statische Website auf GitHub Pages. Kapitel und 
 
 Der [Pages-Workflow](.github/workflows/pages.yml) trennt den Aufbau der Website von der Veröffentlichung. [Das Build-Skript](tools/build.py) stellt die öffentlichen Dateien in einem leeren Verzeichnis zusammen. Unterrichts-PDFs, der lokale Entwurf der Rechtstexte, Tests und Hilfsskripte gehören nicht zum Pages-Artefakt. Dateien im öffentlichen Repository bleiben dort zugänglich.
 
-Die [Stationstests](tests/stationen.cjs) spielen alle 32 Aufträge durch und prüfen 47 Wissensfragen und 13 veränderliche Rechenbeispiele. Der [Test der Pages-Fassung](tests/pages.cjs) prüft unter anderem die Fehlerseite, den Link zum Quellcode, die Tastaturbedienung und das Verhalten bei gesperrtem Browserspeicher.
+Die [Tests der visuellen Übungen](tests/ansichten.cjs) prüfen alle 55 Fälle bei 320 und 1280 Pixeln Breite, den Bildexport, das Markieren mit der Maus und den Rückweg zur Aufgabe. Die [Stationstests](tests/stationen.cjs) spielen alle 32 Aufträge durch und prüfen 47 Wissensfragen und 13 veränderliche Rechenbeispiele. Der [Test der Pages-Fassung](tests/pages.cjs) prüft unter anderem die Fehlerseite, den Link zum Quellcode, die Tastaturbedienung und das Verhalten bei gesperrtem Browserspeicher.
 
 ## Medien und fachliche Grundlagen
 
 Das Weltraumfoto *Earthrise* stammt von William Anders, [NASA, Apollo 8](https://www.nasa.gov/mission/apollo-8/). Die hörbar gemachten Messdaten stammen von [NASA und der University of Iowa](https://www.nasa.gov/missions/mms/nasa-listens-in-as-electrons-whistle-while-they-work/). Der Gedichtauszug steht in Christian Morgensterns [Die drei Spatzen](https://de.wikisource.org/wiki/Die_drei_Spatzen).
 
 Die [Quellen des Quiz](js/content/quiz.js) belegen unter anderem die historischen Fotos von Sergei Prokudin-Gorski und Wilson Bentley, die Bild- und Tonaufnahmen der Marsrover sowie die Textauszüge von Franz Kafka, Rainer Maria Rilke und aus Oskar Dähnhardts Sammlung. Der Fuchs im Waschsalon, das Tassenhaus und die Elster auf dem Markt sind eigens für das Quiz generierte Motive.
+
+Die sechs Wintermotive sowie die Aufnahmen im Stil eines Fotos von Fahrrad, Bühne und Kaffeetasse sind KI-generierte Übungsbilder. Alle Buchstaben auf den Plakaten sind eigene Textebenen.
 
 Die Studioillustration, das Rucksackmotiv, die Skateboard-Szene, die acht Illustrationen, die Bildstudio-Varianten und die drei Lehrbilder der Praxisfälle sind KI-generiert. Die drei Sprachnachrichten sind frei erfundene Übungsfälle. Sie wurden vorab lokal mit [Piper und dem deutschen Sprachdatensatz Thorsten](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD) vertont. Das Sprachmodell wird beim Besuch der Website nicht geladen. Zum Stimmencheck gibt es [Hinweise der Polizeilichen Kriminalprävention](https://www.polizei-beratung.de/themen-und-tipps/sicher-handeln/onlinebetrug-maschen/deepfake-betrug/).
 

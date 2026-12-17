@@ -18,7 +18,7 @@
     return ref?`<a target="_blank" rel="noopener noreferrer" href="${ref.url}">${item.proof} ↗</a>`:`<details><summary>${item.proof}</summary><p>${item.detail}</p></details>`;
   }
   function media(item){
-    if(item.file)return `<img src="${asset(item.file)}" alt="${item.alt}"><button type="button" class="enlarge" aria-label="Bild vergrößern">${icon('expand')}</button>`;
+    if(item.file)return `<img fetchpriority="high" src="${asset(item.file)}" alt="${item.alt}"><button type="button" class="enlarge" aria-label="Bild vergrößern">${icon('expand')}</button>`;
     if(item.sound)return `<div class="quiz-audio">${icon('headphones')}<div class="soundlines" aria-hidden="true">${Array.from({length:44},(_,i)=>`<i style="height:${12+Math.abs(Math.sin(i*2.7)*Math.sin(i*.22))*86}%"></i>`).join('')}</div>
       <audio controls preload="metadata" aria-label="Hörbeispiel" src="${asset(item.sound)}"></audio><small>${item.alt}</small></div>`;
     return `<blockquote>${item.text}</blockquote>`;

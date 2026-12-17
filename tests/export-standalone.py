@@ -6,6 +6,7 @@ target = Path(sys.argv[1]) if len(sys.argv)>1 else root.parent / 'Digitale-Welt.
 html = (root/'index.html').read_text()
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m:'<style>\n'+(root/m[1]).read_text()+'\n</style>', html)
 html = html.replace('<script defer src="js/components/musikstudio.js">', '<script defer src="assets/ton/tracks.js"></script><script defer src="assets/ton/tracks-105.js"></script><script defer src="assets/ton/tracks-120.js"></script><script defer src="js/components/musikstudio.js">')
+html = html.replace('<script defer src="js/core/simulations.js">', '<script defer src="assets/winter/szenen.js"></script><script defer src="js/core/simulations.js">')
 html = re.sub(r'<script defer src="([^"]+)"></script>', lambda m:'<script>\n'+(root/m[1]).read_text()+'\n</script>', html)
 # Inline scripts must run after the static DOM exists.
 scripts = re.findall(r'<script>.*?</script>', html, re.S)
@@ -17,7 +18,7 @@ images = {
 lab = {}
 for path in sorted((root / 'assets/lab').iterdir()):
     mime = {'.png':'image/png', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg'}.get(path.suffix)
-    if mime:
+    if mime and not (path.suffix=='.png' and path.with_suffix('.jpg').exists()):
         lab[path.name] = 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode()
 scripts.insert(0, '<script>window.RL = ' + json.dumps({'workshopAssets':images, 'labAssets':lab}) + ';</script>')
 font = base64.b64encode((root/'assets/font/dm-sans.woff2').read_bytes()).decode()
