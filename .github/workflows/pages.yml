@@ -20,6 +20,9 @@ jobs:
           persist-credentials: false
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Assemble public files
+        env:
+          # Public site ID for digitale-welt.app. Forks must supply their own.
+          CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN || (!github.event.repository.fork && '18edc1bafef6420684853b1bbe478026') || '' }}
         run: python3 tools/build.py
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

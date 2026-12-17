@@ -75,9 +75,11 @@ Die Fortschrittsleiste zählt **66 Einheiten**. Das Quiz, die acht Experimente u
 
 Der Werkzeugkasten sammelt ausgewählte Prüfschritte und bietet sie als Textdatei an. Das durchsuchbare Glossar verbindet Begriffe wie *Seed* und *Inpainting* mit einem konkreten Versuch.
 
-Die acht Zusatzversuche haben eine eigene Übersicht. Unter **Fortschritt** lässt sich der Lernstand freiwillig auf diesem Gerät speichern und wieder löschen. Ohne Aktivierung bleibt er nur bis zum Neuladen im Tab. Das freiwillige Cookie `dw_lernen_v1` enthält nur Codes für Abschlüsse, Zusatzversuche und gemerkte Werkzeuge. Es läuft nach 90 Tagen ohne Änderungen ab und wird bei passenden Anfragen an GitHub Pages mitgesendet. Die Lernanwendung verwendet weder localStorage noch externe Analysewerkzeuge. In der Offline-Datei bleibt der Lernstand nur im Tab.
+Die acht Zusatzversuche haben eine eigene Übersicht. Unter **Fortschritt** lässt sich der Lernstand freiwillig auf diesem Gerät speichern und wieder löschen. Ohne Aktivierung bleibt er nur bis zum Neuladen im Tab. Das freiwillige Cookie `dw_lernen_v1` enthält nur Codes für Abschlüsse, Zusatzversuche und gemerkte Werkzeuge. Es läuft nach 90 Tagen ohne Änderungen ab und wird bei passenden Anfragen an GitHub Pages mitgesendet. Die Lernanwendung verwendet kein localStorage. In der Offline-Datei bleibt der Lernstand nur im Tab.
 
-Quizantworten, Texteingaben und selbst ausgewählte Bilder gehören nicht zum gespeicherten Stand. Die Website verwendet keine Analysewerkzeuge, Werbenetzwerke oder KI-API. Beim Aufruf über GitHub Pages protokolliert GitHub nach [eigenen Angaben](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) die IP-Adresse für Sicherheitszwecke.
+Die veröffentlichte Website nutzt [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) für Besuchszahlen und Ladezeiten. Der Pages-Workflow bindet das Skript mit der öffentlichen Website-ID ein. Die Repository-Variable `CF_WEB_ANALYTICS_TOKEN` hat Vorrang. Forks und lokale Builds bleiben ohne eigene Konfiguration frei von Webanalyse. Die Messung verwendet weder Cookies noch localStorage. Interne Kapitelwechsel zählen nicht als zusätzliche Seitenaufrufe. Die Offline-Datei bleibt frei von Webanalyse.
+
+Quizantworten, Texteingaben und selbst ausgewählte Bilder gehören nicht zum gespeicherten Stand. Die Website verwendet keine Werbenetzwerke oder KI-API. Beim Aufruf über GitHub Pages protokolliert GitHub nach [eigenen Angaben](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) die IP-Adresse für Sicherheitszwecke.
 
 ## Wie die Simulationen funktionieren
 

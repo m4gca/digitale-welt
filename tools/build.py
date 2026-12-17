@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from shutil import copyfile
+import os
 import re
 import sys
 
@@ -39,11 +40,35 @@ class Includes(HTMLParser):
         PUBLIC.add(path)
 
 
+def with_analytics(index):
+    """Only enable cookieless visit counts in configured Pages builds."""
+    token = os.environ.get("CF_WEB_ANALYTICS_TOKEN", "").strip()
+    if not token:
+        return index
+    if not re.fullmatch(r"[a-fA-F0-9]{32}", token):
+        raise ValueError("Expected the public 32-digit hexadecimal Cloudflare Web Analytics site token.")
+    replacements = {
+        "script-src 'self';": "script-src 'self' https://static.cloudflareinsights.com;",
+        "connect-src 'none'": "connect-src https://cloudflareinsights.com/cdn-cgi/rum",
+        "</body>": (
+            '  <script type="module" crossorigin="anonymous" referrerpolicy="no-referrer" '
+            'src="https://static.cloudflareinsights.com/beacon.min.js" '
+            f"data-cf-beacon='{{\"token\":\"{token}\",\"spa\":false}}'></script>\n</body>"
+        ),
+    }
+    for old, new in replacements.items():
+        if index.count(old) != 1:
+            raise ValueError(f"Check analytics insertion point: {old}")
+        index = index.replace(old, new)
+    return index
+
+
 def build(out):
     index = (ROOT / "index.html").read_text(encoding="utf-8")
     if (ROOT / "CNAME").read_text().strip() != "digitale-welt.app":
         raise ValueError("Check CNAME before building.")
     Includes().feed(index)
+    index = with_analytics(index)
     if f'rel="canonical" href="{ORIGIN}"' not in index:
         raise ValueError("Check the canonical domain.")
     if out.exists() and any(out.iterdir()):
