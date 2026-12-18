@@ -15,7 +15,7 @@
     if(pending)return pending;
     const load=RL.winterImages?Promise.resolve():new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src='assets/winter/szenen.js?v=6';tag.onload=resolve;tag.onerror=reject;document.head.append(tag);
+      tag.src='assets/winter/szenen.js?v=7';tag.onload=resolve;tag.onerror=reject;document.head.append(tag);
     });
     pending=load.then(()=>Promise.all(RL.winterImages.map(async path=>{
       const image=new Image();image.src=path;await image.decode();return image;
@@ -74,6 +74,28 @@
     frames.push({...scene(frames.at(-1).id,type),seed,confidence:1});
     return frames;
   }
+  // Tight 6-vertex gift silhouettes in normalized (u, v) coordinates per plate.
+  const boxPolys=[
+    [[.658,.728],[.82,.732],[.822,.83],[.814,.91],[.638,.898],[.635,.798]],
+    [[.616,.766],[.786,.753],[.822,.803],[.819,.886],[.642,.898],[.614,.85]],
+    [[.651,.674],[.851,.717],[.85,.825],[.805,.928],[.592,.871],[.592,.771]],
+    [[.167,.697],[.321,.685],[.365,.74],[.362,.888],[.195,.908],[.166,.852]],
+    [[.182,.73],[.36,.705],[.418,.743],[.417,.871],[.219,.899],[.183,.845]],
+    [[.182,.731],[.327,.703],[.389,.781],[.386,.894],[.226,.928],[.181,.848]]
+  ];
+  const boxBounds=boxPolys.map(poly=>[
+    Math.min(...poly.map(p=>p[0])),Math.max(...poly.map(p=>p[0])),
+    Math.min(...poly.map(p=>p[1])),Math.max(...poly.map(p=>p[1]))
+  ]);
+  const minRed=[1.42,1.48,1.48,1.42,1.62,1.62];
+  function inPoly(u,v,poly){
+    let hit=false;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const [xi,yi]=poly[i],[xj,yj]=poly[j];
+      if(((yi>v)!==(yj>v))&&(u<(xj-xi)*(v-yi)/(yj-yi)+xi))hit=!hit;
+    }
+    return hit;
+  }
   // Chroma keys follow the paper and needles. Restrict the search to each object,
   // keep luminance and highlights so the fabric ribbon and lights remain legible.
   function plate({id,type}){
@@ -84,15 +106,19 @@
     const image=ctx.getImageData(0,0,W,H),p=image.data;
     if(type!==0){
       const sourceId=id%6,right=sourceId>=3;
+      const poly=boxPolys[sourceId],[u0,u1,v0,v1]=boxBounds[sourceId],redRatio=minRed[sourceId];
+      const firMaxU=sourceId===4?.96:1;
+      const firMaxV=sourceId===1?.71:.87;
       // Paper, needles in sunlight and a backlit tree have different hues.
       const minGreen=[.95,.85,.95,.89,.76,.89][sourceId];
       const maxBlue=[.93,.74,.91,.9,.61,.62][sourceId];
       const [ox,oy,z]=bank[id].source.slice(1,4);
+      const iw=bank[id].source[0].width,ih=bank[id].source[0].height;
       for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-        const k=(y*W+x)*4,u=(ox+x*z/W)/bank[id].source[0].width,v=(oy+y*z/W)/bank[id].source[0].height;
+        const k=(y*W+x)*4,u=(ox+x*z/W)/iw,v=(oy+y*z/W)/ih;
         const r=p[k],g=p[k+1],b=p[k+2];
-        const box=(right?u>.12&&u<.44&&v>.63&&v<.962:u>.55&&u<.87&&v>.66&&v<.945)&&r>g*1.52&&r>b*1.22;
-        const fir=(right?u>.54&&v>.06&&v<.88:u<.54&&v>.12&&v<(sourceId===1 ? .71 : .87))&&g>=r*minGreen&&b<g*maxBlue;
+        const box=u>=u0&&u<=u1&&v>=v0&&v<=v1&&r>g*redRatio&&r>b*1.28&&(r-g)>14&&inPoly(u,v,poly);
+        const fir=(right?u>.54&&u<firMaxU&&v>.06&&v<.88:u<.54&&v>.12&&v<firMaxV)&&g>=r*minGreen&&b<g*maxBlue;
         let rgb;
         if(box&&[2,3,4].includes(type))rgb=type===4?[r,r*.77,g]:[g*.84,r*.64,r*1.2];
         if(fir&&(type===1||type===3))rgb=[b*.84,g*1.12,g*1.95];

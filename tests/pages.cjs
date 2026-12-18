@@ -5,7 +5,7 @@ const http = require('node:http');
 const {readFile} = require('node:fs/promises');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(process.argv[2] || path.join(__dirname,'../_site'));
-const mime = {'.png':'image/png','.mp3':'audio/mpeg','.woff2':'font/woff2','.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.jpg':'image/jpeg','.xml':'application/xml'};
+const mime = {'.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.woff2':'font/woff2','.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.jpg':'image/jpeg','.xml':'application/xml'};
 const server = http.createServer(async (req,res)=>{
   const pathname = new URL(req.url,'http://127.0.0.1').pathname;
   const file = path.resolve(root,'.'+(pathname==='/' ? '/index.html' : pathname));
@@ -35,6 +35,10 @@ const preference = 'digitale-welt:merken:1', progress = 'digitale-welt:fortschri
     });
     context.on('page',p=>{
       p.on('pageerror',err=>errors.push(err.message));
+      p.on('response',res=>{
+        const pathname=new URL(res.url()).pathname;
+        if(res.status()>=400 && pathname!=='/nicht/vorhanden')errors.push(res.status()+' '+pathname);
+      });
       p.on('console',message=>{
         if(message.type()==='error' && !message.text().includes('404'))errors.push(message.text().slice(0,200));
       });

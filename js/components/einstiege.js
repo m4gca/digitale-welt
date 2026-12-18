@@ -221,17 +221,24 @@
     const body=RL.ui.get('aufgabe'),parent=body.closest('article');
     const root=document.createElement('section');
     root.className='mini-preview tint-'+(RL.topics.indexOf(entry.topic)%5);
-    root.innerHTML=`<div class="example-switch" role="group" aria-label="Beispiel wählen">
+    root.innerHTML=`<div class="mini-header-bar"><span class="mini-kicker">Teil 1 · Kurzer Einstieg (1 Min.)</span><a class="skip-to-main" href="#aufgabe">Direkt zur Hauptaufgabe ↓</a></div>
+      <div class="example-switch" role="group" aria-label="Beispiel wählen">
       ${examples.map((_,i)=>`<button data-example-case="${i}" aria-pressed="false">Beispiel ${i+1}<span hidden> ✓</span></button>`).join('')}<button data-visual-switch aria-pressed="false">Extra<span hidden> ✓</span></button></div>
       <div class="mini-top"><span></span><button aria-label="Beispiel neu starten">${icon('rewind')} Neu starten</button></div>
       <h2 tabindex="-1"></h2><div class="example-space"></div><div role="status" class="mini-feedback"></div>
-      <button class="next-example" hidden>Weiter zu Beispiel 2 ${icon('right')}</button>`;
-    body.prepend(root);
+      <div class="mini-next-row"><button class="next-example" hidden>Weiter zu Beispiel 2 ${icon('right')}</button><a class="mini-go-main secondary button" href="#aufgabe" hidden>Jetzt zur Hauptaufgabe ↓</a></div>`;
+    const divider=RL.ui.get('main-task-divider');
+    if(divider)divider.before(root);else body.prepend(root);
+    root.querySelectorAll('.skip-to-main,.mini-go-main').forEach(link=>link.onclick=ev=>{
+      ev.preventDefault();
+      (divider||body).scrollIntoView({block:'start',behavior:RL.gentle()});
+      body.focus({preventScroll:true});
+    });
     const extra=document.createElement('section'),home=document.createElement('div'),jump=root.querySelector('[data-visual-switch]');
     root.append(home);home.hidden=true;home.append(extra);
     const stopExtra=RL.investigate(extra,entry.id);
     const depth=parent.querySelector('.depth-intro');
-    const parts=[...root.querySelectorAll('.mini-top,h2,.example-space,.mini-feedback,.next-example')];
+    const parts=[...root.querySelectorAll('.mini-top,h2,.example-space,.mini-feedback,.mini-next-row')];
     function bonus(on){
       jump.setAttribute('aria-pressed',String(on));
       home.hidden=!on;
@@ -246,7 +253,7 @@
       if(extra.querySelector('[data-result=right]'))jump.querySelector('span').hidden=false;
     });
     const buttons=[...root.querySelectorAll('[data-example-case]')], feedback=root.querySelector('.mini-feedback');
-    const next=root.querySelector('.next-example'),space=root.querySelector('.example-space');
+    const next=root.querySelector('.next-example'),goMain=root.querySelector('.mini-go-main'),space=root.querySelector('.example-space');
     const attempts=[];
     let active=0;
     function refresh(){
@@ -255,6 +262,7 @@
       feedback.textContent=state.text;root.classList.toggle('solved',state.solved);
       buttons[active].querySelector('span').hidden=!state.solved;
       next.hidden=!state.solved;
+      if(goMain)goMain.hidden=!state.solved;
       next.innerHTML=(active===0&&!attempts[1]?.solved?'Weiter zu Beispiel 2':'Zum Extra')+' '+icon('right');
     }
     function select(i,reset=false){

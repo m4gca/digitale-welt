@@ -8,7 +8,7 @@
 .distribution>div{grid-template-columns:6rem minmax(0,1fr) 4.5rem}
 .preset-bar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-bottom:1.25rem}
 .preset-bar b{margin-right:.5rem;font-size:.95rem}
-.preset-bar button,.mini-top button{background:white;border:1px solid #d5daeb;color:#353e58;min-height:40px;font-size:.91rem;padding:.53rem .85rem;border-radius:20px}
+.preset-bar button,.mini-top button{background:white;border:1px solid #d5daeb;color:#353e58;min-height:44px;font-size:.91rem;padding:.53rem .85rem;border-radius:20px}
 .preset-bar button:not(:disabled):hover,.preset-bar button[aria-pressed=true],.mini-top button:hover{color:white;background:#323d72}
 .preset-bar button:last-child{color:#3746ce;background:#e8ebff;border-color:#e8ebff}
 .preset-bar button:last-child:not(:disabled):hover{background:#dce1ff;color:#2034c2}
@@ -89,7 +89,7 @@ input[type=range]{cursor:pointer}
 .video-order button{width:100%;display:grid;grid-template-columns:1.25rem 66px 1fr auto;align-items:center;gap:.85rem;background:white;color:var(--ink);text-align:left;padding:.55rem .85rem;font-size:1rem}
 .video-order button[aria-pressed=true]{background:#204f46;color:#fff}
 .video-order button i{font-style:normal;text-align:center}
-.video-order button small{display:block;font-weight:500;opacity:.86;margin-top:.15rem}
+.video-order button small{display:block;font-size:.82rem;font-weight:500;opacity:.86;margin-top:.15rem}
 .video-order button b{font-variant-numeric:tabular-nums;font-weight:700}
 .video-order img{width:100%;height:50px;object-fit:cover;border-radius:9px}
 #calculation{font-size:.96rem;margin:1rem 0 0;color:#204f46;font-weight:640}
@@ -202,7 +202,7 @@ input[type=range]{cursor:pointer}
   .tile-bank,.drop-bins{gap:.48rem}
   .tile-bank button{padding:.62rem .75rem}
   .drop-bins button,.drop-bins button:not(:disabled):hover{min-height:56px;flex-basis:116px;padding:.7rem .45rem}
-  .mini-top button{font-size:.8rem;min-height:36px;padding:.35rem .7rem}
+  .mini-top button{font-size:.8rem;min-height:44px;padding:.35rem .7rem}
   .case-end{flex-wrap:wrap}
   .video-order button{gap:.5rem;font-size:.87rem;grid-template-columns:1.1rem 48px minmax(0,1fr) auto;padding:.5rem}
   .video-order img{height:44px}
@@ -258,12 +258,12 @@ input[type=range]{cursor:pointer}
   .receipt-paper p{font-size:1rem;line-height:1.55}
   .receipt-paper{background:#fff5d8}
   .scene span>.ico{width:1.15rem}
-  .lab-card .lab-caption h3{hyphens:auto;overflow-wrap:anywhere}
+  .lab-card .lab-caption :is(h2,h3){hyphens:auto;overflow-wrap:anywhere}
 }
 
 
 .hold-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:.7rem;padding-top:.85rem}
-.hold-row button{font-size:.875rem;min-height:40px;padding:.54rem .8rem}
+.hold-row button{font-size:.875rem;min-height:44px;padding:.54rem .8rem}
 #hold-note{font-size:.9rem;color:var(--soft)}
 #hold-note:not(:empty){width:100%;margin-top:.35rem}
 .slider-picture canvas{position:absolute;inset:0;width:100%;height:100%}

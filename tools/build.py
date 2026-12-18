@@ -12,19 +12,31 @@ ORIGIN = "https://digitale-welt.app/"
 PUBLIC = {
     "index.html", "404.html", "assets/github.svg", "CNAME", "robots.txt", "sitemap.xml", "assets/icon.svg",
     "assets/font/dm-sans.woff2", "assets/font/OFL.txt", "assets/readme/startseite.jpg",
-    "assets/lab/entwurf0.jpg", "assets/lab/entwurf1.jpg", "assets/lab/entwurf2.jpg",
+    "assets/lab/entwurf0.webp", "assets/lab/entwurf1.webp", "assets/lab/entwurf2.webp",
     "assets/winter/szenen.js", "assets/ton/tracks.js", "assets/ton/tracks-105.js", "assets/ton/tracks-120.js",
-    "assets/lab/abend.jpg", "assets/lab/feld.mp3", "assets/lab/gleis.jpg", "assets/lab/kristall.jpg",
-    "assets/lab/park.jpg", "assets/lab/wartebank.jpg", "assets/lab/markt.jpg",
-    "assets/lab/atelier.jpg", "assets/lab/rucksack.jpg",
+    "assets/lab/abend.webp", "assets/lab/feld.mp3", "assets/lab/gleis.webp", "assets/lab/kristall.webp",
+    "assets/lab/park.webp", "assets/lab/wartebank.webp", "assets/lab/markt.webp",
+    "assets/lab/atelier.webp", "assets/lab/rucksack.webp",
     "assets/lab/ansage0.mp3", "assets/lab/ansage1.mp3", "assets/lab/ansage2.mp3",
-    "assets/lab/chorus.mp3", "assets/lab/skate.jpg", "assets/lab/erde.jpg",
-    "assets/werkstatt/dosen-pruefung.jpg", "assets/werkstatt/fahrrad-aushang.jpg",
-    "assets/werkstatt/robotermodell.jpg",
+    "assets/lab/chorus.mp3", "assets/lab/skate.webp", "assets/lab/erde.webp",
+    "assets/werkstatt/dosen-pruefung.webp", "assets/werkstatt/fahrrad-aushang.webp",
+    "assets/werkstatt/robotermodell.webp",
 }
-PUBLIC.update(f"assets/lab/{name}.jpg" for name in
-              ("bild", "buch", "clips", "feed", "lupe", "mikro", "musik", "wort"))
-PUBLIC.update(f"assets/lab/{name}{i}.jpg" for name in ("bahn", "rad", "turm", "zug") for i in range(4))
+PUBLIC.update(f"assets/lab/{name}.webp" for name in
+              ("bild", "buch", "clips", "feed", "lupe", "mikro", "musik", "wort",
+               "ki-netz", "ki-sortieren", "datenschutz", "roboter", "ablauf", "tonspur"))
+PUBLIC.update(f"assets/lab/{name}{i}.webp" for name in ("bahn", "rad", "turm", "zug") for i in range(4))
+
+
+def minify_css(text):
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"[ \t]*\n[ \t]*", "\n", text)
+    text = re.sub(r"\n+", "\n", text)
+    return text.strip()
+
+
+def clean_js(text):
+    return "\n".join(line for line in text.splitlines() if line.strip() and not line.lstrip().startswith("//"))
 
 
 class Includes(HTMLParser):
@@ -49,20 +61,28 @@ class Includes(HTMLParser):
     def bundle(self, index):
         """Keep source order, isolate JS statements, and version by content."""
         assets = {}
+        bundle_names = {}
         for ext, files in self.groups.items():
             divider = "\n;\n" if ext == "js" else "\n"
             content = divider.join((ROOT / f).read_text(encoding="utf-8") for f in files)
+            content = minify_css(content) if ext == "css" else clean_js(content)
             tag = '<script defer src="{}"></script>' if ext == "js" else '<link rel="stylesheet" href="{}">'
             digest = sha256(content.encode()).hexdigest()[:14]
             name = f"{ext}/welt-{digest}.{ext}"
             assets[name] = content
+            bundle_names[ext] = name
             for i, original in enumerate(files):
                 before = tag.format(original)
                 if index.count(before) != 1:
                     raise ValueError(f"Check entry point for {original}")
                 index = index.replace(before, tag.format(name) if i == 0 else "")
-        index = index.replace("</title>", '</title>\n  <link rel="preload" href="assets/font/dm-sans.woff2" as="font" type="font/woff2" crossorigin>')
-        return re.sub(r"(?m)^[ \t]+\n", "", index), assets
+        index = index.replace(
+            "</title>",
+            '</title>\n'
+            '  <link rel="preload" href="assets/font/dm-sans.woff2" as="font" type="font/woff2" crossorigin>\n'
+            '  <link rel="preload" href="assets/lab/skate.webp" as="image" type="image/webp" fetchpriority="high">'
+        )
+        return re.sub(r"(?m)^[ \t]+\n", "", index), assets, bundle_names
 
 
 
@@ -110,17 +130,23 @@ def build(out):
                 raise ValueError(f"Local-only page or link detected in {name}")
             if "assets/material/" in body or "sourceMappingURL=" in body or "http://" in body:
                 raise ValueError(f"Review private, mapped or insecure resources in {name}")
-        if name in entries or name == "index.html":
+        if name in entries or name in {"index.html", "404.html"}:
             continue
         target = out / name
         target.parent.mkdir(parents=True, exist_ok=True)
         copyfile(source, target)
-    index, assets = includes.bundle(index)
+    index, assets, bundle_names = includes.bundle(index)
     for name, content in assets.items():
         target = out / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
     (out / "index.html").write_text(with_analytics(index), encoding="utf-8")
+    error_page = (ROOT / "404.html").read_text(encoding="utf-8")
+    css_pair = '  <link rel="stylesheet" href="/css/style.css">\n  <link rel="stylesheet" href="/css/welt.css">'
+    if error_page.count(css_pair) != 1:
+        raise ValueError("Check stylesheet tags in 404.html")
+    error_page = error_page.replace(css_pair, f'  <link rel="stylesheet" href="/{bundle_names["css"]}">')
+    (out / "404.html").write_text(error_page, encoding="utf-8")
     print(f"{len(PUBLIC - entries) + len(assets)} files for {ORIGIN} in {out}")
 
 

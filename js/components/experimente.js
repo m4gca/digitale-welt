@@ -15,16 +15,18 @@
   RL.labPage = lab=>{
     const [title,copy,href,action]=library[lab.id];
     const [mainLabel,extraLabel]=RL.extraInfo[lab.id];
-    return `<article class="lab-page"><div class="lab-top"><a href="#experimente">Alle Experimente</a><span data-completed="${lab.id}" hidden>${icon('check')} Geschafft</span></div>
+    const idx=RL.labs.indexOf(lab);
+    const nextLab=RL.labs[(idx+1)%RL.labs.length];
+    return `<article class="lab-page"><div class="lab-top"><a href="#experimente">← Alle Experimente</a><span class="lab-pos">Experiment ${idx+1} von ${RL.labs.length}</span><span data-completed="${lab.id}" hidden>${icon('check')} Geschafft</span></div>
       <h1>${lab.title}</h1>
       <div class="lab-switch" role="group" aria-label="Versuch wählen">
-        <button data-lab-mode="0" aria-controls="primary-lab">${mainLabel}</button>
-        <button data-lab-mode="1" aria-controls="extra-lab">${extraLabel}<span class="extra-check" hidden> ✓</span></button>
+        <button data-lab-mode="0" aria-controls="primary-lab">1 · ${mainLabel}</button>
+        <button data-lab-mode="1" aria-controls="extra-lab">2 · ${extraLabel}<span class="extra-check" hidden> ✓</span></button>
       </div>
       <div id="primary-lab"><p class="lab-lead">${copy}</p><div id="lab"></div>
-        <button class="extra-jump secondary">Weiter zu „${extraLabel}“ ${icon('right')}</button></div>
+        <button class="extra-jump secondary">Schritt 2: „${extraLabel}“ ausprobieren ${icon('right')}</button></div>
       <div id="extra-lab" class="lab-extra" hidden></div>
-      <div class="lab-follow"><h2>${title}</h2><a href="#${href}">${action} ${icon('right')}</a></div></article>`;
+      <div class="lab-follow"><div><small>Passendes Thema</small><h2>${title}</h2><a href="#${href}">${action} ${icon('right')}</a></div><div><small>Nächstes Experiment (${((idx+1)%RL.labs.length)+1} von ${RL.labs.length})</small><h2>${nextLab.title}</h2><a href="#${nextLab.id}">Weiter zu ${nextLab.title} ${icon('right')}</a></div></div></article>`;
   };
   RL.controls = function(groups) {
     return groups.map(([name,options],i)=>`<fieldset class="choices"><legend>${name}</legend>${options.map((text,j)=>`<label><input type="radio" name="setting-${i}" value="${j}" ${j===0?'checked':''}><span>${text}</span></label>`).join('')}</fieldset>`).join('');

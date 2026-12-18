@@ -131,14 +131,17 @@
   const testFruit=[['Rot','rund','Apfel'],['Gelb','rund','Apfel'],['Grün','länglich','Banane'],['Gelb','länglich','Banane']];
   P.trainModel = {
     render: () => prose('<p>Eine Bilderkennung soll Äpfel und Bananen unterscheiden. Dafür bekommt sie bereits beschriftete Beispiele. Wir benutzen hier ein kleines Modell, das ein neues Beispiel mit den Lerndaten vergleicht. Das ähnlichste Beispiel entscheidet. Bei einem Gleichstand gewinnt das erste in der Liste.</p>')+
-      '<div class="instrument"><div class="fields">'+dropdown('dataset','Beispiele zum Lernen',[['narrow','Wenige, ähnliche Beispiele'],['broad','Mehr Varianten je Form']])+dropdown('feature','Was das Modell vergleichen darf',[['color','Nur die Farbe'],['shape','Nur die Form'],['both','Farbe und Form']])+'</div><div id="training-examples"></div>'+
+      '<div class="instrument"><div class="fields">'+dropdown('dataset','Beispiele zum Lernen',[['narrow','Wenige, ähnliche Beispiele'],['broad','Mehr Varianten je Form']])+dropdown('feature','Was das Modell vergleichen darf',[['color','Nur die Farbe'],['shape','Nur die Form'],['both','Farbe und Form']])+'</div><div class="nn-visual"><div id="training-space"></div><div id="training-cards"></div></div><div id="training-examples"></div>'+
       buttons([['train-test','An neuen Beispielen prüfen']])+'<div id="training-tests"></div>'+status()+'</div>'+
       prose('<h2>Testdaten bleiben getrennt</h2><p>Wenn die Prüfung nur dieselben Bilder abfragt, kann ein Modell darin gut abschneiden, obwohl es bei neuen Bildern Fehler macht. Alle Testbilder hier sind neu. Manche haben dieselben beschreibenden Merkmale wie Lernbilder. Ändere erst nur die Lerndaten, dann nur die erlaubten Merkmale. Bei welchem Testfall macht das einen Unterschied?</p><p>Große Bilderkennungssysteme verwenden auch gelernte Merkmale, etwa Muster im Bild. Die kleine Simulation macht sichtbar, wie Daten und Auswahl der Merkmale das Ergebnis verändern.</p>'),
     bind: () => {
       defaultChoice('dataset','narrow');defaultChoice('feature','both');
       function showExamples() {
+        const training = datasets[get('dataset').value], feature = get('feature').value;
+        get('training-space').innerHTML = RL.visuals.featureSpaceSVG(training, testFruit, feature, false);
+        get('training-cards').innerHTML = RL.visuals.fruitCardsHTML(training, 'L');
         get('training-examples').innerHTML=table('Beschriftete Lernbeispiele',['Bild','Farbe','Form','Bekannte Kategorie'],
-          datasets[get('dataset').value].map((row,i)=>['L'+(i+1),...row]));
+          training.map((row,i)=>['L'+(i+1),...row]));
         get('training-tests').innerHTML='';
         report('');
       }
@@ -148,12 +151,16 @@
         const training=datasets[get('dataset').value], feature=get('feature').value;
         const cost = (a,b) => Number(feature!=='shape' && a[0]!==b[0])+Number(feature!=='color' && a[1]!==b[1]);
         let total=0;
+        const outcomes=[];
         const rows=testFruit.map((test,i)=>{
           const best=training.reduce((lowest,row)=>cost(test,row)<cost(test,lowest)?row:lowest);
           const right=best[2]===test[2];
           if (right) total++;
+          outcomes.push(right);
           return ['T'+(i+1),...test,best[2],right?'Richtig':'Fehler'];
         });
+        get('training-space').innerHTML = RL.visuals.featureSpaceSVG(training, testFruit, feature, true);
+        get('training-cards').innerHTML = RL.visuals.fruitCardsHTML(testFruit.map((t,i)=>[t[0],t[1],outcomes[i]?'✓ '+rows[i][4]:'× '+rows[i][4]]), 'T', outcomes);
         get('training-tests').innerHTML=table('Neue Testbilder',['Bild','Farbe','Form','Bekannte Kategorie','Entscheidung des Modells','Ergebnis'],rows);
         report(total+' von '+testFruit.length+' Testbildern richtig eingeordnet.');
       };
@@ -163,14 +170,17 @@
 
   P.errorRates = {
     render: () => prose('<p>Ein Betrieb testet, wie oft eine App Materialfehler auf Fotos erkennt. Die Bilder wurden bei gutem Licht oder bei Dämmerung aufgenommen. Alle Testbilder zeigen tatsächlich einen Materialfehler. Eine „übersehene Stelle“ ist also ein echter Fehler, den die App nicht gemeldet hat.</p>')+
-      '<div class="split-work"><section class="instrument"><h2>Bericht umstellen</h2><label class="tick"><input id="separate" type="checkbox"> Nach Lichtverhältnissen unterscheiden</label><div id="rates-table"></div></section><aside class="scoreboard"><h2>Was würdest du empfehlen?</h2>'+
+      '<div class="topic-art-strip"><img loading="lazy" decoding="async" src="'+(RL.workshopAssets?.['dosen-pruefung.webp']||'assets/werkstatt/dosen-pruefung.webp')+'" alt="Zwei Metalldosen auf einem Tablett: links unbeschädigt, rechts mit einer deutlichen Delle"><p><strong>Sichtprüfung in der Praxis</strong>Bei gutem Licht fallen Dellen sofort auf – bei Dämmerung übersieht die Kamera-KI deutlich mehr defekte Teile.</p></div>'+
+      '<div class="split-work"><section class="instrument"><h2>Bericht umstellen</h2><label class="tick"><input id="separate" type="checkbox"> Nach Lichtverhältnissen unterscheiden</label><div id="rates-dots"></div><div id="rates-table"></div></section><aside class="scoreboard"><h2>Was würdest du empfehlen?</h2>'+
       dropdown('rate-answer','Vorschlag',[['all','Die App überall gleich einsetzen.'],['test','Mehr Dämmerungsfälle sammeln und getrennt testen.'],['hide','Alle Dämmerungsfälle aus der Auswertung nehmen.']])+buttons([['rate-check','Vorschlag prüfen']])+status()+'</aside></div>'+
       prose('<h2>Warum der Vergleich zählt</h2><p>90 Prozent insgesamt können gut klingen. Die größere Gruppe bei gutem Licht prägt aber diese Zahl. Die App übersieht bei Dämmerung vier von zehn Stellen. Entscheidend ist, ob solche Bedingungen beim echten Einsatz vorkommen. Prüfe deshalb, welche Fälle im Test oft genug vorkommen und wo Fehler Folgen haben.</p>'),
     bind: () => {
       const all=[['Insgesamt','100','90','10','90 %']];
       const split=[['Gutes Licht','90','84','6','93 %'],['Dämmerung','10','6','4','60 %']];
       function refresh() {
-        get('rates-table').innerHTML=table('Ergebnisse',['Bedingung','Testbilder','Erkannt','Übersehen','Erkennungsquote'],get('separate').checked?split:all);
+        const isSplit = get('separate').checked;
+        get('rates-dots').innerHTML = RL.visuals.dotMatrixHTML(isSplit);
+        get('rates-table').innerHTML=table('Ergebnisse',['Bedingung','Testbilder','Erkannt','Übersehen','Quote'],isSplit?split:all);
       }
       get('separate').onchange=refresh;
       get('rate-check').onclick=()=>{
@@ -184,12 +194,12 @@
   };
 
   P.aiHistory = {
-    render: () => prose('<p>KI begegnet dir heute beim Übersetzen, beim Sortieren von Nachrichten und beim Erzeugen von Bildern. Die Idee, Aufgaben mit Computern lösen zu lassen, die menschliches Urteilen oder Lernen erfordern, ist deutlich älter als der Chatbot.</p>'+
+    render: () => RL.visuals.aiTimelineHTML() + prose('<p>KI begegnet dir heute beim Übersetzen, beim Sortieren von Nachrichten und beim Erzeugen von Bildern. Die Idee, Aufgaben mit Computern lösen zu lassen, die menschliches Urteilen oder Lernen erfordern, ist deutlich älter als der Chatbot.</p>'+
       '<h2>Frühe Forschung</h2><p>Die Dartmouth-Konferenz von 1956 gehört zu den frühen Wegmarken des Forschungsfeldes. Frühe Systeme nutzten häufig ausdrücklich festgelegte Regeln oder suchten nach Lösungen. Ein Programm konnte zum Beispiel mögliche Spielzüge untersuchen und nach einer vorgegebenen Bewertung auswählen.</p>'+
       '<h2>Aus Beispielen lernen</h2><p>Bei maschinellem Lernen wird ein Modell an Beispielen angepasst. Eine Spam-Erkennung kann etwa aus schon eingeordneten Nachrichten lernen, welche Merkmale bei unerwünschten Mails häufig vorkommen. Wer das System einsetzt, muss prüfen, ob es bei neuen Nachrichten noch gut funktioniert.</p>'+
       '<h2>Texte, Bilder und Ton erzeugen</h2><p>Generative KI erzeugt neue Inhalte aus gelernten Mustern. Ein Sprachmodell kann einen Text fortsetzen. Ein Diffusionsmodell kann schrittweise ein plausibles Bild aufbauen. Das sind unterschiedliche Verfahren, auch wenn beide in einer Chatoberfläche angeboten werden können.</p>'+
       '<h2>Such in deinem Alltag zwei Beispiele</h2><p>Wähle ein Werkzeug, das etwas vorhersagt, und eines, das Inhalte erzeugt. Erkläre deinem Gegenüber, was jeweils hineingeht, was herauskommt und wie du einen Fehler erkennen könntest.</p>'),
-    bind: () => {}
+    bind: () => { RL.visuals.bindAiTimeline(); }
   };
 
   const promptParts = [
@@ -237,7 +247,7 @@
     render: () => prose('<p>Aus dieser fiktiven Praktikumsnotiz soll eine kurze Zusammenfassung entstehen. Der Entwurf braucht Tätigkeiten, Ergebnis und Lernpunkt. Entscheide, welche Zeilen du einem externen Schreibwerkzeug dafür geben würdest.</p>')+
       '<div class="builder"><section class="document-sheet"><h2>Interne Notiz</h2>'+noteFields.map(([label,value],i)=>
         '<label class="tick"><input type="checkbox" id="keep-'+i+'" checked><span><strong>'+label+'</strong><br>'+value+'</span></label>').join('')+
-      '</section><section class="typed"><h2>Vorschau der Eingabe</h2><p id="redact-preview"></p>'+buttons([['redact-check','Eingabe prüfen'],['redact-copy','Eingabe kopieren']])+status()+'</section></div>'+
+      '</section><section class="typed"><h2>Vorschau der Eingabe</h2><div id="redact-shield"></div><p id="redact-preview"></p>'+buttons([['redact-check','Eingabe prüfen'],['redact-copy','Eingabe kopieren']])+status()+'</section></div>'+
       prose('<h2>Was braucht das Werkzeug wirklich?</h2><p>Oft genügen die eigentliche Aufgabe und ein paar sachliche Angaben. Ersetze bei einem Lernbeispiel identifizierende Details durch neutrale Beispiele. Bei vertraulichen Arbeitsinhalten kläre vorher, welches Werkzeug der Betrieb dafür freigegeben hat. Diese Übung verarbeitet nur die gezeigten Beispieldaten.</p>'+
       saveButton()),
     bind: () => {
@@ -247,6 +257,7 @@
         return lines.length ? ['Fasse die Praktikumsaufgaben und den Lernpunkt kurz zusammen.',...lines].join('\n') : '';
       };
       const refresh=()=>{
+        get('redact-shield').innerHTML = RL.visuals.redactShieldHTML(fields.map(f=>f.checked));
         get('redact-preview').textContent=draft()||'Keine Angaben ausgewählt.';
         report('');
       };
@@ -291,25 +302,29 @@
   const sameCell = (a,b) => a[0]===b[0] && a[1]===b[1];
   P.robot = {
     render: () => prose('<p>Ein Modellfahrzeug soll ein kleines Paket von links zum Ziel bringen. Die Richtungstasten speichern jeweils einen Befehl für ein Feld. Teste zuerst die direkte Strecke. Schalte danach das Hindernis ein und beobachte den Unterschied zwischen einem gespeicherten Programm und seiner tatsächlichen Ausführung.</p>')+
-      '<div class="split-work"><section class="instrument"><h2>Fahrfeld</h2><div class="robot-board" id="robot-board" aria-label="Fahrfeld"></div><p class="robot-key">S = Start · Z = Ziel · X = Blockade · R = Roboter</p>'+
+      '<div class="topic-art-strip"><img loading="lazy" decoding="async" src="'+(RL.workshopAssets?.['robotermodell.webp']||'assets/werkstatt/robotermodell.webp')+'" alt="Blaues Modellfahrzeug mit Ultraschallsensor vor einem Karton auf einer Werkbank"><p><strong>Programm vs. Sensor</strong>Die Steuerung fährt stur deine gespeicherten Schritte ab – erst der Ultraschallsensor bemerkt, wenn plötzlich eine Kiste im Weg steht.</p></div>'+
+      '<div class="split-work"><section class="instrument"><h2>Fahrfeld</h2><div class="robot-board" id="robot-board" aria-label="Fahrfeld"></div><p class="robot-key">S = Start · Fahne = Ziel · Kiste = Blockade · Roboter mit Sensor</p>'+
       '<label class="tick"><input type="checkbox" id="robot-block"> Eine Kiste blockiert die direkte Strecke</label><label class="tick"><input type="checkbox" id="robot-sensor" checked> Abstandssensor stoppt vor einem Hindernis</label></section>'+
       '<section class="instrument"><h2>Fahrbefehle</h2><div class="actions">'+Object.entries(directions).map(([id,[, ,arrow,name]])=>'<button type="button" class="secondary" data-direction="'+id+'" aria-label="'+name+' hinzufügen">'+arrow+'</button>').join('')+
       '</div><ol class="robot-program" id="robot-program" aria-label="Gespeicherte Fahrbefehle"></ol>'+buttons([['robot-run','Programmlauf ausführen'],['robot-undo','Letzten Befehl löschen'],['robot-clear','Programm leeren']])+status()+
       '<details><summary>Testprotokoll</summary><ol id="robot-log"></ol></details></section></div>'+
       prose('<h2>Was der Sensor entscheidet</h2><p>Der Sensor liefert eine Abstandsinformation. Die Steuerung entscheidet, vor einem Hindernis zu stoppen. Einen neuen Weg muss das Programm zusätzlich finden oder vorgeben. Plane jetzt einen Weg über eine andere Reihe und prüfe ihn mit eingeschaltetem Hindernis.</p><details><summary>Ein möglicher Umweg</summary><p>Fahre hoch, dann vier Felder nach rechts und anschließend wieder runter. Diese Strecke meidet die blockierte Stelle. Ändert sich die Umgebung, musst du den Umweg erneut testen.</p></details>'),
     bind: () => {
-      let program=[];
+      let program=[], animTimer=null;
       const board=robotBoard;
-      function paint(position,visited=[]){
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function stopAnim(){clearInterval(animTimer);animTimer=null;}
+      function paint(position,visited=[],hit=false){
+        const sensorOn=get('robot-sensor').checked;
         get('robot-board').innerHTML=Array.from({length:board.width*board.height},(_,i)=>{
           const cell=[i%board.width,Math.floor(i/board.width)];
           const blocked=get('robot-block').checked && sameCell(cell,board.obstacle);
           const isStart=sameCell(cell,board.start), isGoal=sameCell(cell,board.goal);
           const path=visited.some(point=>sameCell(point,cell));
           const active=sameCell(cell,position);
-          const mark=active?'R':blocked?'X':isGoal?'Z':isStart?'S':'';
+          const mark=active?RL.visuals.robotCellHTML('robot',sensorOn,hit):blocked?RL.visuals.robotCellHTML('box'):isGoal?RL.visuals.robotCellHTML('goal'):isStart?RL.visuals.robotCellHTML('start'):'';
           const label=active?'Roboter':blocked?'Blockade':isGoal?'Ziel':isStart?'Start':path?'befahren':'frei';
-          return '<span class="'+(active?'robot-active':blocked?'robot-obstacle':isGoal?'robot-goal':path?'robot-path':'')+
+          return '<span class="'+(active?(hit?'robot-active robot-hit':'robot-active'):blocked?'robot-obstacle':isGoal?'robot-goal':path?'robot-path':'')+
             '" role="img" aria-label="Reihe '+(cell[1]+1)+', Spalte '+(cell[0]+1)+': '+label+'">'+mark+'</span>';
         }).join('');
       }
@@ -320,6 +335,7 @@
         get('robot-clear').disabled=program.length===0;
       }
       function resetBoard(){
+        stopAnim();
         paint(board.start);
         get('robot-log').innerHTML='';
         report('');
@@ -340,7 +356,8 @@
       get('robot-block').onchange=resetBoard;
       get('robot-sensor').onchange=resetBoard;
       get('robot-run').onclick=()=>{
-        let position=board.start;
+        stopAnim();
+        let position=board.start, hit=false;
         const path=[position], log=[];
         let result='Programm beendet. Das Paket ist noch unterwegs zum Ziel.';
         for(const command of program) {
@@ -350,15 +367,25 @@
             result='Der nächste Befehl führt aus dem Fahrfeld.';log.push(name+': außerhalb des Fahrfelds');break;
           }
           if(get('robot-block').checked && sameCell(next,board.obstacle)){
+            hit=true;
             result=get('robot-sensor').checked?'Die Steuerung stoppt vor dem Hindernis.':'Das Fahrzeug stößt an die Kiste. Der Testlauf endet.';
             log.push(name+': '+result);break;
           }
           position=next;path.push(position);log.push(name+': Reihe '+(position[1]+1)+', Spalte '+(position[0]+1));
           if(sameCell(position,board.goal)){result='Ziel erreicht. Das Paket ist angekommen.';break;}
         }
-        paint(position,path);get('robot-log').innerHTML=log.map(line=>'<li>'+line+'</li>').join('');report(result,sameCell(position,board.goal));
+        get('robot-log').innerHTML=log.map(line=>'<li>'+line+'</li>').join('');report(result,sameCell(position,board.goal));
+        if(reduced || path.length<=1){paint(position,path,hit);return;}
+        let step=0;
+        paint(path[0],[path[0]],false);
+        animTimer=setInterval(()=>{
+          step++;
+          if(step>=path.length-1){stopAnim();paint(position,path,hit);return;}
+          paint(path[step],path.slice(0,step+1),false);
+        },210);
       };
       refreshProgram();resetBoard();
+      return stopAnim;
     }
   };
 
@@ -368,11 +395,15 @@
       dropdown('gripper','Kontakt zur Schachtel',[['soft','Weiche Auflage und begrenzte Greifkraft'],['hard','Harte Backen mit höchster Greifkraft']])+
       dropdown('frame','Rahmen und Antrieb',[['steady','Stabiler Rahmen und zum Gewicht passender Antrieb'],['loose','Beweglicher Unterbau ohne feste Position']])+
       dropdown('presence','Wenn eine Schachtel fehlt',[['sense','Lage erkennen und erst dann greifen'],['always','Immer an derselben Stelle greifen']])+
-      '</div><div class="typed"><h2>Dein Konzept im Test</h2><p>Prüfe, wie dein Aufbau auf empfindliche Kartons, leere Ablagen und wiederholte Bewegungen reagiert.</p>'+buttons([['design-check','Konzept vergleichen']])+status()+'</div></div>'+
+      '</div><div class="typed"><h2>Dein Konzept im Test</h2><div id="design-blueprint"></div><p>Prüfe, wie dein Aufbau auf empfindliche Kartons, leere Ablagen und wiederholte Bewegungen reagiert.</p>'+buttons([['design-check','Konzept vergleichen']])+status()+'</div></div>'+
       prose('<h2>Was beim Bau zusammenkommen muss</h2><p>Die Mechanik trägt die Last. Ein Antrieb bewegt den Greifer. Sensoren geben Informationen zurück. Das Programm legt fest, was bei einer Abweichung passiert. Zu einem echten Aufbau gehören außerdem eine Stromversorgung und Schutzmaßnahmen.</p>'),
     bind: () => {
+      const ids=['gripper','frame','presence'];
+      const drawBlueprint=()=>get('design-blueprint').innerHTML=RL.visuals.robotDesignSVG(...ids.map(id=>get(id).value));
+      ids.forEach(id=>get(id).onchange=()=>{drawBlueprint();report('');});
+      drawBlueprint();
       get('design-check').onclick=()=>{
-        const choices=['gripper','frame','presence'].map(id=>get(id).value);
+        const choices=ids.map(id=>get(id).value);
         if(choices.some(value=>!value)){report('Wähle zu allen drei Punkten eine Ausstattung.');return;}
         const answers=['soft','steady','sense'];
         const feedback=['Der Greifer muss die Schachtel halten, ohne sie einzudrücken.','Ein fester Rahmen und passender Antrieb helfen bei wiederholbaren Bewegungen.','Eine fehlende Schachtel muss erkannt werden, damit der Greifbefehl ausbleibt.'];
@@ -401,7 +432,7 @@
   };
   P.digitalFlow = {
     render: () => prose('<p>Ein Laden gibt Bestellungen vom Verkauf ans Lager weiter. Bei Bestellung 27 ändert sich die benötigte Menge von zwei auf vier. Untersuche, an welcher Stelle die Änderung sichtbar wird und wo Mitarbeitende etwas abschreiben müssen.</p>')+
-      '<div class="instrument"><div class="fields">'+dropdown('flow-mode','So arbeitet der Laden',Object.entries(flowModes).map(([id,mode])=>[id,mode.label]))+'</div>'+
+      '<div class="instrument"><div class="fields">'+dropdown('flow-mode','So arbeitet der Laden',Object.entries(flowModes).map(([id,mode])=>[id,mode.label]))+'</div><div id="flow-diagram"></div>'+
       '<ol class="flow-trace" id="flow-trace"></ol>'+buttons([['flow-next','Nächsten Schritt zeigen'],['flow-start','Ablauf neu starten']])+status()+'</div>'+
       prose('<h2>Ein digitaler Beleg und ein digitaler Ablauf</h2><p>Ein Scan macht Papier am Bildschirm lesbar. In einer Liste stehen einzelne Datenfelder zur Verfügung. Damit kannst du Mengen filtern oder zusammenzählen. Ein gemeinsamer Ablauf braucht außerdem eine klare Bestellnummer, Zuständigkeiten und einen Plan für Ausfälle. Überlegt, was das Lager tun soll, wenn die Liste nicht erreichbar ist.</p>'),
     bind: () => {
@@ -409,6 +440,7 @@
       let shown=1;
       function draw(){
         const trace=flowModes[mode.value].trace;
+        get('flow-diagram').innerHTML=RL.visuals.flowSVG(mode.value,shown);
         get('flow-trace').innerHTML=trace.slice(0,shown).map(([name,value])=>'<li><strong>'+name+'</strong><p>'+value+'</p></li>').join('');
         get('flow-next').textContent=shown===trace.length?'Ablauf erneut zeigen':'Nächsten Schritt zeigen';
       }
@@ -431,7 +463,7 @@
     render: () => prose('<p>Eine Materialliste enthält interne Stückzahlen. Das Team bearbeitet sie. Der Partnerbetrieb soll die freigegebene Liste ansehen. Für die Öffentlichkeit erstellt ihr später eine eigene Zusammenfassung. Stell die Rechte für dieses Beispiel ein und öffne die Vorschau aus Sicht der jeweiligen Gruppe.</p>')+
       '<div class="builder"><div class="fields">'+roles.map(([role,description],i)=>
         '<p>'+description+'</p>'+dropdown('permission-'+i,role,[['none','Kein Zugriff'],['read','Ansehen'],['edit','Bearbeiten']])).join('')+
-      '</div><div class="typed"><h2>Datei aus Sicht von …</h2>'+dropdown('role-preview','Vorschau',roles.map(([role],i)=>[String(i),role]))+
+      '</div><div class="typed"><h2>Datei aus Sicht von …</h2><div id="permission-diagram"></div>'+dropdown('role-preview','Vorschau',roles.map(([role],i)=>[String(i),role]))+
       '<div id="permission-preview"></div>'+buttons([['permission-check','Freigabe prüfen']])+status()+'</div></div>'+
       prose('<h2>Freigaben klein beginnen</h2><p>Wer eine Datei nur prüfen soll, braucht meist keine Schreibrechte. Prüfe bei einem Link, ob er auf bestimmte Personen beschränkt ist oder für alle funktioniert, die ihn erhalten. Wenn das Projekt abgeschlossen ist, kannst du alte Freigaben überprüfen und zurücknehmen.</p>'+
       saveButton()),
@@ -439,7 +471,9 @@
       const fields=roles.map((_,i)=>defaultChoice('permission-'+i,'none'));
       defaultChoice('role-preview','0');
       function show(){
-        const kind=fields[+get('role-preview').value].value;
+        const active=+get('role-preview').value;
+        const kind=fields[active].value;
+        get('permission-diagram').innerHTML=RL.visuals.permissionsSVG(fields.map(f=>f.value),active);
         const preview={
           none:'<p>Die Liste lässt sich nicht öffnen.</p>',
           read:'<p><strong>Materialliste öffnen</strong><br>Artikel und Menge sind sichtbar. Änderungen sind gesperrt.</p>',
@@ -465,13 +499,14 @@
   P.jobCompare = {
     render: () => prose('<p>Technik steckt in Werkstätten, Lagern, Büros und vielen weiteren Arbeitsorten. Die Berufe hier können am selben Projekt arbeiten und unterschiedliche Aufgaben haben. Wähle zwei Berufe und vergleiche die Beispiele.</p>')+
       '<div class="instrument"><div class="fields">'+dropdown('job-left','Beruf links',indices(jobs.map(job=>job.name)))+dropdown('job-right','Beruf rechts',indices(jobs.map(job=>job.name)))+'</div>'+
-      '<div id="jobs-table"></div></div>'+
+      '<div id="jobs-visual"></div><div id="jobs-table"></div></div>'+
       prose('<h2>Eine Frage fürs Praktikum</h2><p>Frag, welche Arbeiten im Betrieb wirklich anfallen. Lass dir einen typischen Auftrag vom ersten Signal bis zum Ergebnis erklären. Achte darauf, welche Tätigkeiten du ausprobieren könntest und welche Zusammenarbeit dir gefällt.</p>'+
       saveButton()),
     bind: () => {
       const left=defaultChoice('job-left','0'),right=defaultChoice('job-right','1');
       function draw(){
         const a=jobs[left.value],b=jobs[right.value];
+        get('jobs-visual').innerHTML=a&&b?RL.visuals.jobCardsHTML(+left.value,+right.value,jobs):'';
         get('jobs-table').innerHTML=a&&b?table('Berufe im Vergleich',['Aspekt',a.name,b.name],[
           ['Typische Tätigkeit',a.task,b.task],['Beispiel aus dem Betrieb',a.example,b.example],['Frage an dich',a.question,b.question]
         ]):'<p>Wähle zwei Berufe für den Vergleich.</p>';

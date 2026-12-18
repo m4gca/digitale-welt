@@ -7,7 +7,7 @@
 .lab-cap span,.v-label{font-size:.87rem;font-weight:720;color:#465576}
 .negative,.contact-grid figure{position:relative}
 .negative span,.lens,.proof-view b{position:absolute;background:#fff;color:#151931;padding:.32rem .62rem;border-radius:8px;top:.7rem;left:.7rem;font-weight:730;font-size:.81rem}
-button.lens{left:auto;right:.7rem;min-height:40px;padding:.5rem;width:40px;border-radius:50%;background:#fffc;color:#14182b;display:grid;place-items:center}
+button.lens{left:auto;right:.7rem;min-height:44px;padding:.5rem;width:44px;border-radius:50%;background:#fffc;color:#14182b;display:grid;place-items:center}
 button.lens:hover{background:#fff;color:#2839b7}
 .negative+figcaption,.contact-grid figcaption{font-size:.89rem;font-weight:630;line-height:1.5}
 .photo-machine .fields>label{margin:0;min-width:0}
@@ -66,7 +66,7 @@ button.lens:hover{background:#fff;color:#2839b7}
 .v-chart output{float:right}
 .v-chart input{width:100%;accent-color:#ffc955}
 .nudge{justify-content:space-between;margin-top:.4rem}
-.nudge button,.v-score button.secondary{background:#334566;border:0;color:white;min-height:38px;padding:.4rem .8rem;font-size:.87rem}
+.nudge button,.v-score button.secondary{background:#334566;border:0;color:white;min-height:44px;padding:.4rem .8rem;font-size:.87rem}
 .bars>div{margin-bottom:1.4rem}
 .bars>div>div:first-child{display:flex;justify-content:space-between;gap:.25rem .75rem;flex-wrap:wrap;font-size:.96rem}
 .rail{margin-top:.45rem;background:#ffffff28;border-radius:.4rem;overflow:hidden}
@@ -205,7 +205,7 @@ button.lens:hover{background:#fff;color:#2839b7}
 }
 @media(max-width:540px){
  .studio-phases{gap:.18rem}
- .studio-phases button{padding:2px;font-size:clamp(.65rem,2.9vw,.81rem);overflow-wrap:anywhere;letter-spacing:-.03em}
+ .studio-phases button{padding:2px;font-size:clamp(.75rem,3vw,.81rem);overflow-wrap:anywhere;letter-spacing:-.03em}
  .image-studio .choices:first-of-type label span{flex-direction:row;gap:.3rem}
  .image-studio .choices:first-of-type span img{width:25%;aspect-ratio:1}
 }

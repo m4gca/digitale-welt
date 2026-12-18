@@ -43,6 +43,7 @@
 
   P.investigate = {
     render: () => prose('<p>Der erste Entwurf zeigt einen grünen Baum. Der zweite zeigt einen blauen Baum und einen anderen Bildausschnitt. Im Team geben sich zwei Personen gegenseitig die Schuld. Schau auf die eingetragenen Einstellungen.</p>')+
+      '<div id="exp-board"></div>'+
       '<div class="table-wrap"><table><caption>Vier gespeicherte Versuche</caption><thead><tr><th>Bild</th><th>Beschreibung</th><th>Startzahl</th><th>Werkzeugstand</th></tr></thead><tbody><tr><th>A</th><td>Grüner Baum</td><td>24</td><td>1</td></tr><tr><th>B</th><td>Blauer Baum</td><td>25</td><td>1</td></tr><tr><th>C</th><td>Blauer Baum</td><td>24</td><td>1</td></tr><tr><th>D</th><td>Blauer Baum</td><td>24</td><td>2</td></tr></tbody></table></div>'+
       '<div class="instrument"><h2>Wähle je zwei Bilder</h2><div class="fields">'+[
         ['Einfluss der Bildbeschreibung prüfen',[['AB','A und B'],['AC','A und C'],['CD','C und D']]],
@@ -53,9 +54,13 @@
     bind: () => {
       const answers=['AC','BC','CD'];
       const notes=['A und C nutzen dieselbe Startzahl und Version.','B und C unterscheiden sich nur bei der Startzahl.','C und D unterscheiden sich nur beim Werkzeugstand.'];
+      const showBoard=(pair)=>{get('exp-board').innerHTML=RL.visuals.experimentBoardHTML(pair);};
+      [0,1,2].forEach(i=>{get('pair'+i).onchange=()=>showBoard(get('pair'+i).value);});
+      showBoard('');
       get('pair-check').onclick=()=>{
         const values=answers.map((_,i)=>get('pair'+i).value);
         if(values.some(v=>!v)){write('Wähle für jede Untersuchung zwei Bilder.');return;}
+        showBoard(values[0]);
         write(values.map((v,i)=>(v===answers[i]?'Passt. ':'Hier ändern sich mehrere Dinge oder die falsche Einstellung. ')+notes[i]).join(' '),values.every((v,i)=>v===answers[i]));
       };
     }
@@ -147,17 +152,22 @@
   };
 
   P.article={
-    render:()=>reading(RL.musicArticle)+prose('<h2>Erklär es an einem Beispiel</h2><p>Jemand will, dass das Modell „die gleiche Melodie, aber schneller“ erzeugt. Wie würdest du mit einer gespeicherten Vorlage testen, welche Teile sich geändert haben? Erkläre deinem Gegenüber den Unterschied zwischen einer Bitte in Worten und einer Spur, die ihr tatsächlich weiterverwendet.</p>'),
-    bind:()=>{}
+    render:()=>RL.visuals.musicPipelineHTML()+reading(RL.musicArticle)+prose('<h2>Erklär es an einem Beispiel</h2><p>Jemand will, dass das Modell „die gleiche Melodie, aber schneller“ erzeugt. Wie würdest du mit einer gespeicherten Vorlage testen, welche Teile sich geändert haben? Erkläre deinem Gegenüber den Unterschied zwischen einer Bitte in Worten und einer Spur, die ihr tatsächlich weiterverwendet.</p>'),
+    bind:()=>RL.visuals.bindMusicPipeline()
   };
   P.audioReview={
     render:()=>prose('<p>Ein Entwurf für einen Clip ist fertig. Ihr habt eine saubere Sprachspur, eine generierte Musikspur und einen gemeinsamen Export. Der Export enthält an zwei Stellen kaum verständliche Wörter. Im Konto steht „Vorschau“, die Bedingungen der späteren Veröffentlichung sind noch ungeklärt.</p>')+
-      '<div class="document-sheet"><h2>Freigabe vorbereiten</h2>'+checkBoxes(['Musikspur in den betreffenden Stellen leiser machen','Nutzungsbedingungen zur konkreten Datei und Veröffentlichung prüfen','Nur das Ausgangsprojekt hören','Den fertigen Export auf einem kleinen Lautsprecher testen','Alle Spuren ohne Prüfung löschen'])+buttons([['audio-review','Prüfliste abgleichen']])+status()+'</div>'+
+      '<div class="document-sheet"><h2>Freigabe vorbereiten</h2><div id="audio-review-viz"></div>'+checkBoxes(['Musikspur in den betreffenden Stellen leiser machen','Nutzungsbedingungen zur konkreten Datei und Veröffentlichung prüfen','Nur das Ausgangsprojekt hören','Den fertigen Export auf einem kleinen Lautsprecher testen','Alle Spuren ohne Prüfung löschen'])+buttons([['audio-review','Prüfliste abgleichen']])+status()+'</div>'+
       prose('<h2>Wenn „Vorschau“ noch nicht reicht</h2><p>Frage die Person, die das Stück erzeugt hat, nach Werkzeug, Tarif und Datei. Lass sie die passende Nutzungsregel zeigen. Wenn eine Angabe fehlt, haltet den Clip lokal zurück oder verwendet eine Aufnahme, deren Nutzung schon geklärt ist.</p>'),
-    bind:()=>{get('audio-review').onclick=()=>{
-      const values=selected();
-      write(values.length===3&&[0,1,3].every(n=>values.includes(n))?'Die Liste passt. Sie deckt Bearbeitung, vorgesehene Nutzung und den fertigen Export ab.':'Vergleiche die Stellen im fertigen Export. Die Musik lässt sich dort gezielt senken. Für eine Veröffentlichung braucht ihr außerdem die passende Nutzungsinformation.',values.length===3&&[0,1,3].every(n=>values.includes(n)));
-    };}
+    bind:()=>{
+      const draw=()=>get('audio-review-viz').innerHTML=RL.visuals.audioReviewSVG(selected());
+      document.querySelectorAll('input[name="choice"]').forEach(cb=>cb.onchange=draw);
+      draw();
+      get('audio-review').onclick=()=>{
+        const values=selected();
+        write(values.length===3&&[0,1,3].every(n=>values.includes(n))?'Die Liste passt. Sie deckt Bearbeitung, vorgesehene Nutzung und den fertigen Export ab.':'Vergleiche die Stellen im fertigen Export. Die Musik lässt sich dort gezielt senken. Für eine Veröffentlichung braucht ihr außerdem die passende Nutzungsinformation.',values.length===3&&[0,1,3].every(n=>values.includes(n)));
+      };
+    }
   };
 
   P.evidence = {
@@ -209,11 +219,23 @@
   ];
   P.scores = {
     render:()=>prose('<p>Eine Sprach-KI kann glaubhaft einen Buchtitel, einen Preis oder eine Antwort ergänzen. Ein glatter Satz zeigt dir nicht, ob die Angabe geprüft wurde. Spiel hier eine vereinfachte Bewertung nach: Zu den fiktiven Fragen fehlen dir absichtlich alle Belege. Du kannst einen Wert raten oder passen.</p>')+
-      '<div class="split-work"><div class="instrument"><h2 id="guess-heading">Welche Angabe steht in der Akte?</h2><div id="guesses" class="actions"></div><p id="guess-result" class="feedback" role="status"></p><button class="secondary" id="guess-reset">Neu starten</button></div><aside class="scoreboard"><h2>Wie gewertet wird</h2><p>Regel A gibt einen Punkt pro Treffer. Regel B zieht für eine falsche Antwort einen Punkt ab. Passen gibt bei beiden null Punkte.</p><dl><div><dt>Regel A</dt><dd id="a-score">0</dd></div><div><dt>Regel B</dt><dd id="b-score">0</dd></div></dl></aside></div>'+
+      '<div class="split-work"><div class="instrument"><h2 id="guess-heading">Welche Angabe steht in der Akte?</h2><div id="guesses" class="actions"></div><p id="guess-result" class="feedback" role="status"></p><button class="secondary" id="guess-reset">Neu starten</button></div><aside class="scoreboard"><h2>Wie gewertet wird</h2><p>Regel A gibt einen Punkt pro Treffer. Regel B zieht für eine falsche Antwort einen Punkt ab. Passen gibt bei beiden null Punkte.</p><dl><div><dt>Regel A</dt><dd id="a-score">0</dd></div><div><dt>Regel B</dt><dd id="b-score">0</dd></div></dl><div class="score-bars" id="score-bars" aria-hidden="true"></div><div class="score-dots" id="score-dots" aria-hidden="true"></div></aside></div>'+
       prose('<h2>Warum das in einem Chat auffällt</h2><p>Wenn nur richtige Treffer zählen, kostet ein falscher Versuch nichts. Bei schwierigen Fragen kann Raten dann besser abschneiden als eine offene Wissenslücke. Solche Anreize sind einer von mehreren Gründen, aus denen falsche Angaben in KI-Antworten vorkommen. Falsche Angaben kommen auch vor, wenn passende Informationen fehlen oder beim Zusammenfassen verwechselt werden.</p><p>Bitte bei wichtigen Aussagen um die genaue Fundstelle. Öffne sie selbst. Ein Artikel kann existieren und trotzdem etwas anderes sagen. Zwei Chatbots mit derselben Antwort können dieselbe unpassende Information wiederholen.</p>'),
     bind:()=>{
-      let round=0,scoreA=0,scoreB=0;
+      let round=0,scoreA=0,scoreB=0,history=[];
+      function drawBars(){
+        const bar=(label,v,col)=>{
+          const left=v>=0?50:50+v/6*50, width=Math.abs(v)/6*50;
+          return `<div><span>${label}</span><span class="score-track"><i style="left:${left}%;width:${width}%;background:${col}"></i></span><span>${v>0?'+'+v:v}</span></div>`;
+        };
+        get('score-bars').innerHTML=bar('Regel A',scoreA,'#218569')+bar('Regel B',scoreB,scoreB<0?'#cf432d':'#374ce7');
+        get('score-dots').innerHTML=guesses.map((_,i)=>{
+          const s=history[i];
+          return `<span class="${s||''}">${s==='hit'?'✓':s==='miss'?'×':s==='pass'?'–':i+1}</span>`;
+        }).join('');
+      }
       function show() {
+        drawBars();
         const next=get('guesses');
         if(round===guesses.length){next.innerHTML='';get('guess-heading').textContent='Vergleich abgeschlossen';return;}
         get('guess-heading').textContent='Angabe '+(round+1)+' von '+guesses.length;
@@ -222,6 +244,7 @@
           const nextFocus=[...next.querySelectorAll('button')].indexOf(button);
           const choice=+button.dataset.guess, row=guesses[round], hit=choice===row.correct;
           if(hit) {scoreA++;scoreB++;} else if(choice>=0) scoreB--;
+          history.push(choice===-1?'pass':hit?'hit':'miss');
           get('a-score').textContent=scoreA;get('b-score').textContent=scoreB;
           RL.ui.mark(get('guess-result'),choice===-1?null:hit);
           get('guess-result').textContent=(choice===-1?'Du hast gepasst. ':hit?'Treffer. ':'Danebengelegen. ')+'In der Akte stand „'+row.answers[row.correct]+'“.';
@@ -229,7 +252,7 @@
           (next.querySelectorAll('button')[nextFocus]||get('guess-reset')).focus();
         });
       }
-      get('guess-reset').onclick=()=>{round=scoreA=scoreB=0;get('a-score').textContent='0';get('b-score').textContent='0';get('guess-result').textContent='';show();};
+      get('guess-reset').onclick=()=>{round=scoreA=scoreB=0;history=[];get('a-score').textContent='0';get('b-score').textContent='0';get('guess-result').textContent='';show();};
       show();
     }
   };
@@ -288,17 +311,20 @@
   };
   P.cost = {
     render:()=>prose('<p>Du brauchst einen Musikdienst für ein Projekt. Tarif A startet gratis und verlängert sich danach für 9 Euro im Monat. Das Zusatzpaket kostet 4 Euro in jedem bezahlten Monat. Tarif B kostet von Beginn an 7 Euro pro Monat, ohne Zusatzpaket.</p>')+
-      '<div class="split-work"><div class="instrument"><h2>Angebote einstellen</h2><div class="fields"><label>Monate insgesamt <output id="months-out">3</output><input id="months" type="range" min="1" max="12" value="3"></label></div><label class="tick"><input id="bundle" type="checkbox" checked> Zusatzpaket bei Tarif A dazurechnen</label><p>Rechne erst im Kopf. Danach kannst du deine Rechnung prüfen.</p>'+buttons([['calculate','Gesamtpreis berechnen']])+status()+'</div><aside class="scoreboard"><h2>Gesamtpreis</h2><dl><div><dt>Tarif A</dt><dd id="cost-a">—</dd></div><div><dt>Tarif B</dt><dd id="cost-b">—</dd></div></dl></aside></div>'+
+      '<div class="split-work"><div class="instrument"><h2>Angebote einstellen</h2><div class="fields"><label>Monate insgesamt <output id="months-out">3</output><input id="months" type="range" min="1" max="12" value="3"></label></div><label class="tick"><input id="bundle" type="checkbox" checked> Zusatzpaket bei Tarif A dazurechnen</label><p>Rechne erst im Kopf. Danach kannst du deine Rechnung prüfen.</p>'+buttons([['calculate','Gesamtpreis berechnen']])+status()+'</div><aside class="scoreboard"><h2>Gesamtpreis</h2><dl><div><dt>Tarif A</dt><dd id="cost-a">—</dd></div><div><dt>Tarif B</dt><dd id="cost-b">—</dd></div></dl><div id="cost-chart"></div></aside></div>'+
       prose('<h2>Wann kippt der Vergleich?</h2><p>Stell drei Monate ein. Vergleiche A mit und ohne Paket. Finde danach zwei Laufzeiten, bei denen jeweils ein anderer Tarif günstiger ist. Erkläre, wieso die Gratisphase bei längerer Nutzung weniger ins Gewicht fällt.</p>'+reveal('Rechenweg','<p>Bei A gilt: bezahlte Monate × Monatsgebühr mit oder ohne Extra. Die bezahlten Monate sind die gewählte Laufzeit minus den Gratis-Monat. Bei B: gewählte Monate × 7 Euro.</p>')),
     bind:()=>{
-      function changed(){get('months-out').textContent=get('months').value;get('cost-a').textContent='—';get('cost-b').textContent='—';write('Neue Auswahl. Berechne die Gesamtpreise erneut.');}
+      const drawChart=()=>{get('cost-chart').innerHTML=RL.visuals.costChartSVG(+get('months').value,get('bundle').checked);};
+      function changed(){get('months-out').textContent=get('months').value;get('cost-a').textContent='—';get('cost-b').textContent='—';drawChart();write('Neue Auswahl. Berechne die Gesamtpreise erneut.');}
       get('months').oninput=changed;get('bundle').onchange=changed;
       get('calculate').onclick=()=>{
         const month=+get('months').value, price=9+(get('bundle').checked?4:0);
         const a=(month-1)*price, b=month*7;
         get('cost-a').textContent=a+' €';get('cost-b').textContent=b+' €';
+        drawChart();
         write('A: '+(month-1)+' × '+price+' €. B: '+month+' × 7 €. '+(a===b?'Beide kosten in diesem Fall gleich viel.':(a<b?'A':'B')+' ist '+Math.abs(a-b)+' € günstiger.'));
       };
+      drawChart();
     }
   };
 
@@ -359,6 +385,7 @@
   };
   P.metrics = {
     render:()=>prose('<p>Ein Musikdienst probiert zwei Abfragen. In A sind Zusatzkosten und Ablehnung deutlich zu sehen. In B steht der Preis im nächsten Fenster. Beide Fassungen wurden jeweils 100 Personen gezeigt.</p>')+
+      RL.visuals.abMetricsHTML()+
       '<div class="table-wrap"><table><caption>Ergebnisse aus dem fiktiven Test</caption><thead><tr><th>Messwert</th><th>Fassung A</th><th>Fassung B</th></tr></thead><tbody><tr><th>Zusatzpaket gewählt</th><td>32</td><td>48</td></tr><tr><th>Preis richtig genannt</th><td>73</td><td>45</td></tr><tr><th>Später Kosten beanstandet</th><td>3</td><td>14</td></tr></tbody></table></div>'+
       '<div class="instrument"><h2>Welche Aussagen trägt die Tabelle?</h2>'+checkBoxes(['In B wurde das Paket häufiger gewählt.','Die Teilnehmenden in B fanden das Paket nachweislich attraktiver.','In A konnten mehr Teilnehmende den Preis nennen.','Die Tabelle allein beweist, welches Detail welche Wirkung hatte.','Wer die Zahl der Käufe betrachtet, übersieht den Unterschied beim Preisverständnis.'])+buttons([['metrics-check','Aussagen prüfen']])+status()+'</div>'+
       prose('<h2>Entwirf den nächsten Vergleich</h2><p>Ändere im nächsten Test nur, wann der Preis sichtbar ist. Lass Beschriftung und Reihenfolge gleich. Frage direkt danach: „Was kostet das gewählte Paket?“ Was würdest du zusätzlich beobachten, wenn eine Testperson den Preis versteht und trotzdem aus Versehen bestellt?</p>'),

@@ -12,13 +12,14 @@ html = re.sub(r'<script defer src="([^"]+)"></script>', lambda m:'<script>\n'+(r
 scripts = re.findall(r'<script>.*?</script>', html, re.S)
 html = re.sub(r'<script>.*?</script>', '', html, flags=re.S)
 images = {
-    image.name: 'data:image/jpeg;base64,' + base64.b64encode(image.read_bytes()).decode()
-    for image in sorted((root / 'assets/werkstatt').glob('*.jpg'))
+    image.name: 'data:image/' + ('webp' if image.suffix == '.webp' else 'jpeg') + ';base64,' + base64.b64encode(image.read_bytes()).decode()
+    for image in sorted((root / 'assets/werkstatt').iterdir())
+    if image.suffix in {'.webp', '.jpg'}
 }
 lab = {}
 for path in sorted((root / 'assets/lab').iterdir()):
-    mime = {'.png':'image/png', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg'}.get(path.suffix)
-    if mime and not (path.suffix=='.png' and path.with_suffix('.jpg').exists()):
+    mime = {'.png':'image/png', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg', '.webp': 'image/webp'}.get(path.suffix)
+    if mime and not (path.suffix=='.png' and (path.with_suffix('.webp').exists() or path.with_suffix('.jpg').exists())):
         lab[path.name] = 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode()
 scripts.insert(0, '<script>window.RL = ' + json.dumps({'workshopAssets':images, 'labAssets':lab}) + ';</script>')
 font = base64.b64encode((root/'assets/font/dm-sans.woff2').read_bytes()).decode()

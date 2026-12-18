@@ -27,7 +27,10 @@
     lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3'
   };
   RL.icon = key => `<svg class="ico ico-${key}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
-  RL.asset = name => RL.labAssets?.[name] || 'assets/lab/'+name;
+  RL.asset = name => {
+    const file = name.endsWith('.jpg') ? name.slice(0,-4)+'.webp' : name;
+    return RL.labAssets?.[file] || RL.labAssets?.[name] || 'assets/lab/'+file;
+  };
   RL.labs = [
     {id:'bildstudio',title:'Bildstudio',art:'bild',line:'Bau dein Bild aus Wörtern.',icon:'camera',award:'Prompt-Profi',topic:'bilder'},
     {id:'musikstudio',title:'Musikstudio',art:'musik',line:'Misch deinen eigenen Track.',icon:'headphones',award:'Beat-Baumeister',topic:'ton'},

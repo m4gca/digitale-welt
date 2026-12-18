@@ -82,7 +82,7 @@ Die **zehn l채ngeren Praxisf채lle** enthalten Auftr채ge, Material und eine begr�
 
 | Qualit채tspr체fung | Gestaltung | Robotik |
 | --- | --- | --- |
-| ![Glatte und eingedr체ckte Dose](assets/werkstatt/dosen-pruefung.jpg) | ![Fahrrad neben einer freien Wandfl채che](assets/werkstatt/fahrrad-aushang.jpg) | ![Lernroboter vor einem Hindernis](assets/werkstatt/robotermodell.jpg) |
+| ![Glatte und eingedr체ckte Dose](assets/werkstatt/dosen-pruefung.webp) | ![Fahrrad neben einer freien Wandfl채che](assets/werkstatt/fahrrad-aushang.webp) | ![Lernroboter vor einem Hindernis](assets/werkstatt/robotermodell.webp) |
 | Welche Fehler fallen bei weniger Licht auf? | Welcher Ausschnitt funktioniert auch im Hochformat? | Was hat der Sensor gemessen und wie reagiert die Steuerung? |
 
 ## Was im Browser bleibt

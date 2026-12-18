@@ -38,7 +38,6 @@
     RL.presets(root,groups,[
       ['Bus nach Hause',0,1,0],['Festival',1,0,2],['Skatepark',2,1,2],['Lernpause',0,2,1],['Mondlicht',1,2,0],['Streetdance',2,0,1]
     ]);
-    loadTracks(90).catch(()=>{});
     const listen=get('listen'),compose=get('compose'),status=get('music-state'),seek=get('seek');
     const muteButtons=[...root.querySelectorAll('[data-mute]')];
     muteButtons.forEach((button,i)=>button.setAttribute('aria-label',tracks[i]+' stummschalten'));

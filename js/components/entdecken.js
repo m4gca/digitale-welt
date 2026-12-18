@@ -16,22 +16,22 @@
         observer.unobserve(target);
         load(target);
       }
-    },{rootMargin:'320px 0px'});
+    },{rootMargin:'80px 0px'});
     images.forEach(image=>previews.observe(image));
   }
-  function cards() {
-    return `<div class="lab-grid">${RL.labs.map(l=>`<a class="lab-card" href="#${l.id}"><div class="lab-art"><img loading="lazy" decoding="async" fetchpriority="low" alt="" data-preview="${l.art}.jpg"></div><div class="lab-caption"><div><h3>${l.title}</h3><span>${l.line}</span><small class="also">+ ${RL.extraInfo[l.id][1]}</small></div>${icon('right')}</div><span class="complete-flag" data-completed="${l.id}" hidden>${icon('check')} Geschafft</span></a>`).join('')}</div>`;
+  function cards(tag='h3') {
+    return `<div class="lab-grid">${RL.labs.map(l=>`<a class="lab-card" href="#${l.id}"><div class="lab-art"><img loading="lazy" decoding="async" fetchpriority="low" alt="" data-preview="${l.art}.jpg"></div><div class="lab-caption"><div><${tag}>${l.title}</${tag}><span>${l.line}</span><small class="also">+ ${RL.extraInfo[l.id][1]}</small></div>${icon('right')}</div><span class="complete-flag" data-completed="${l.id}" hidden>${icon('check')} Geschafft</span></a>`).join('')}</div>`;
   }
-  function directory() {
+  function directory(tag='h3') {
     return `<div class="chapter-grid">${RL.topics.map((topic,i)=>{
       const count=progress.topicCount(topic);
-      return `<a class="chapter-tile tint-${i%5}" href="#${topic.id}">${RL.station.art(topic.id)}<div><h3>${topic.label}</h3><p>${RL.stations[topic.id][1]}</p><span class="tile-count">${count} von ${topic.entries.length} Aufgaben</span><div class="meter"><i style="width:${count/topic.entries.length*100}%"></i></div></div>${icon('right')}</a>`;
+      return `<a class="chapter-tile tint-${i%5}" href="#${topic.id}">${RL.station.art(topic.id)}<div><${tag}>${topic.label}</${tag}><p>${RL.stations[topic.id][1]}</p><span class="tile-count">${count} von ${topic.entries.length} Aufgaben</span><div class="meter"><i style="width:${count/topic.entries.length*100}%"></i></div></div>${icon('right')}</a>`;
     }).join('')}</div>`;
   }
   function home() {
     return `<div class="hub"><section id="quiz" aria-label="Einstiegsquiz"></section>
       <section class="hub-section"><div class="section-title"><h2>Direkt ausprobieren</h2><a href="#experimente">Alle Experimente ${icon('right')}</a></div>${cards()}</section>
-      <a class="atelier-link" href="#auftraege"><img loading="lazy" decoding="async" width="1536" height="1024" data-preview="atelier.jpg" alt="Studio mit Kamera, Greifarm, Monitor, Mischpult und kleinem Transportroboter"><div><small>Interaktives Suchbild · 5 Aufträge</small><h2>Spätschicht im Studio</h2><p>Die Kiste steckt fest und der Ton knackt. Finde die passenden Geräte und bring die Aufnahme wieder in Gang.</p><strong>Ins Studio →</strong></div></a>
+      <a class="atelier-link" href="#auftraege"><img loading="lazy" decoding="async" width="1200" height="800" data-preview="atelier.jpg" alt="Studio mit Kamera, Greifarm, Monitor, Mischpult und kleinem Transportroboter"><div><small>Interaktives Suchbild · 5 Aufträge</small><h2>Spätschicht im Studio</h2><p>Die Kiste steckt fest und der Ton knackt. Finde die passenden Geräte und bring die Aufnahme wieder in Gang.</p><strong>Ins Studio →</strong></div></a>
       <section class="hub-section"><div class="section-title"><h2>Deine Themen</h2><a href="#themen">Alle Themen ${icon('right')}</a></div>${directory()}</section></div>`;
   }
   function badges() {

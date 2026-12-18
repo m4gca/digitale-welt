@@ -23,15 +23,18 @@
     return '#'+topic.id+'/'+entry.id;
   }
   function topicRows(topic) {
-    return '<ul class="topic-rows">'+topic.entries.map(entry=>
-      '<li><a href="'+entryLink(topic,entry)+'"><span><strong>'+entry.title+'</strong><span>'+entry.description+'</span></span><small>'+(RL.progress.has(topic.id+'/'+entry.id)?'✓ Erledigt':entry.kind)+'</small><span aria-hidden="true">→</span></a></li>'
-    ).join('')+'</ul>';
+    const nextIdx = topic.entries.findIndex(entry => !RL.progress.has(topic.id+'/'+entry.id));
+    return '<ul class="topic-rows">'+topic.entries.map((entry,i)=>{
+      const done = RL.progress.has(topic.id+'/'+entry.id);
+      const isNext = i === nextIdx;
+      return '<li class="'+(isNext?'is-next':done?'is-done':'')+'"><a href="'+entryLink(topic,entry)+'"><span class="row-num" aria-hidden="true">'+(done?'✓':i+1)+'</span><span><strong>'+entry.title+'</strong><span>'+entry.description+'</span></span><small class="'+(isNext?'next-pill':done?'done-pill':'')+'">'+(done?'✓ Erledigt':isNext?'Als Nächstes':entry.kind)+'</small><span aria-hidden="true">→</span></a></li>';
+    }).join('')+'</ul>';
   }
   function allTopics() {
-    return '<div class="hub"><h1>Alle Themen</h1>'+RL.hub.directory()+'</div>';
+    return '<div class="hub"><h1>Alle Themen</h1>'+RL.hub.directory('h2')+'</div>';
   }
   function experiments() {
-    return '<div class="hub"><h1>Experimente</h1>'+RL.hub.cards()+RL.station.directory()+'<a class="challenge-link" href="#start">'+RL.icon('bolt')+' Echt oder KI? · Zum Einstiegsquiz</a></div>';
+    return '<div class="hub"><h1>Experimente</h1>'+RL.hub.cards('h2')+RL.station.directory()+'<a class="challenge-link" href="#start">'+RL.icon('bolt')+' Echt oder KI? · Zum Einstiegsquiz</a></div>';
   }
   function stepLink(item, direction, unit, compact = false) {
     const arrow = direction === 'prev' ? '←' : '→';
@@ -55,8 +58,19 @@
     const position = topics.indexOf(topic);
     const before = topicDestination(topics[position-1]);
     const after = topicDestination(topics[position+1]);
+    const done = RL.progress.topicCount(topic);
+    const total = topic.entries.length;
+    const nextIdx = topic.entries.findIndex(e => !RL.progress.has(topic.id+'/'+e.id));
+    const nextEntry = nextIdx >= 0 ? topic.entries[nextIdx] : null;
+    const ctaHref = nextEntry ? entryLink(topic, nextEntry) : (after ? after.href : '#themen');
+    const ctaText = nextEntry
+      ? (done ? 'Weiter mit Aufgabe '+(nextIdx+1)+': '+nextEntry.title : 'Mit Aufgabe 1 starten: '+nextEntry.title)
+      : (after ? 'Nächstes Thema: '+after.title : 'Alle Themen ansehen');
     return '<article class="hub chapter-page"><p class="crumb"><a href="#themen">Alle Themen</a> / '+topic.label+'</p><h1>'+topic.title+'</h1>'+
-      RL.station.stage(topic)+RL.hub.chapterIntro(topic)+'<section class="chapter-list"><div class="section-title"><h2>Deine Aufgaben</h2><span>'+RL.progress.topicCount(topic)+' von '+topic.entries.length+' erledigt</span></div>'+topicRows(topic)+'</section>'+
+      '<section class="chapter-path tint-'+(position%5)+'" aria-label="Dein Weg durch dieses Thema"><div class="chapter-path-info"><span class="path-kicker">'+(done===total?'✓ Thema abgeschlossen':'Dein roter Faden · Thema '+(position+1)+' von '+topics.length)+'</span><div class="chapter-path-meter"><div class="meter"><i style="width:'+Math.round(done/total*100)+'%"></i></div><span>'+done+' von '+total+' erledigt</span></div></div><a class="button chapter-cta" href="'+ctaHref+'">'+ctaText+' <span aria-hidden="true">→</span></a></section>'+
+      '<section class="chapter-list" id="aufgaben-liste"><div class="section-title"><h2>1 · Deine Aufgaben Schritt für Schritt</h2><span>'+done+' von '+total+' erledigt</span></div>'+topicRows(topic)+'</section>'+
+      '<section class="chapter-block" id="kapitel-station"><div class="section-title"><h2>2 · Direkt ausprobieren</h2><span>Interaktive Station</span></div>'+RL.station.stage(topic)+'</section>'+
+      '<section class="chapter-block" id="kapitel-check"><div class="section-title"><h2>3 · Kurz-Check & passendes Experiment</h2><span>Optional zum Festigen</span></div>'+RL.hub.chapterIntro(topic)+'</section>'+
       stepNavigation(before || {href:'#themen',title:'Alle Themen'},after || {href:'#themen',title:'Alle Themen'},'Thema')+'</article>';
   }
   function sourceLinks(ids) {
@@ -71,18 +85,20 @@
     const beforeTopic = topicDestination(topics[topicIndex-1]);
     const afterTopic = topicDestination(topics[topicIndex+1]);
     const explanation = RL.explanations[entry.id];
-    return '<article class="task-page '+topic.id+'"><header class="task-head"><div class="task-toolbar"><p class="crumb"><a href="#themen">Alle Themen</a> / <a href="#'+topic.id+'">'+topic.label+'</a></p>'+
+    return '<article class="task-page '+topic.id+'" data-next-href="'+(next?next.href:'#'+topic.id)+'" data-next-title="'+RL.escape(next?next.title:topic.label)+'"><header class="task-head"><div class="task-toolbar"><p class="crumb"><a href="#themen">Alle Themen</a> / <a href="#'+topic.id+'">'+topic.label+'</a> · Aufgabe '+(topic.entries.findIndex(e=>e.id===entry.id)+1)+' von '+topic.entries.length+'</p>'+
       stepNavigation(previous,next,'Aufgabe',true)+'</div><h1>'+entry.title+'</h1><p>'+entry.description+'</p>'+
-      '<nav class="task-sections" aria-label="Lernschritte"></nav></header>'+
+      '<nav class="task-sections" aria-label="Lernschritte"></nav><div class="step-guide" id="step-guide" aria-live="polite"></div></header>'+
+      '<div class="main-task-divider" id="main-task-divider"><span>Teil 2 · Hauptaufgabe</span><small>Hier probierst du das eigentliche Werkzeug aus</small></div>'+
       '<div class="task-body" id="aufgabe" tabindex="-1">'+component.render(entry)+RL.mainPractice.plan(entry)+RL.mainPractice.review(entry)+'</div>'+
       (explanation ? '<aside class="concept-note"><h2>'+explanation[0]+'</h2><p>'+explanation[1]+'</p></aside>' : '')+
       RL.depth.render(entry)+RL.workshop.render(entry)+
       '<div class="lesson-nav"></div>'+
+      '<div class="task-footer-wrap">'+
       (entry.sources?.length?'<details class="task-sources"><summary>Quellen zu dieser Seite</summary><ul>'+sourceLinks(entry.sources)+'</ul></details>':'')+
       stepNavigation(previous || {href:'#'+topic.id,title:topic.label},next || {href:'#themen',title:'Alle Themen'},'Aufgabe')+
       '<nav class="topic-jumps" aria-label="Thema wechseln">'+
       (beforeTopic?'<a rel="prev" href="'+beforeTopic.href+'"><span aria-hidden="true">←</span> Vorheriges Thema: '+beforeTopic.title+'</a>':'<a href="#themen">Alle Themen</a>')+
-      (afterTopic?'<a rel="next" href="'+afterTopic.href+'">Nächstes Thema: '+afterTopic.title+' <span aria-hidden="true">→</span></a>':'<a href="#themen">Alle Themen</a>')+'</nav></article>';
+      (afterTopic?'<a rel="next" href="'+afterTopic.href+'">Nächstes Thema: '+afterTopic.title+' <span aria-hidden="true">→</span></a>':'<a href="#themen">Alle Themen</a>')+'</nav></div></article>';
   }
   function pocket() {
     const items = RL.saved.items;

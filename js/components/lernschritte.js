@@ -76,6 +76,17 @@
     const group=depth.querySelector('.depth-practice');
     let current=0;
     bar.innerHTML=stages.map(({name,id},i)=>`<button data-page-jump="${id}"><span>${i+1}</span><b>${name}</b></button>`).join('');
+    const guide=get('step-guide'), divider=get('main-task-divider');
+    const stepHints={
+      aufgabe:'Erst kurz aufwärmen, dann unten in der Hauptaufgabe selbst ausprobieren.',
+      wissen:'Die wichtigsten Zusammenhänge kurz erklärt – vergleiche sie mit deiner Beobachtung.',
+      auswertung:'Prüfe dein Verständnis an einer kurzen Kontrollfrage.',
+      vertiefung:'Schau genauer hinter die Kulissen, wie die Technik dahinter arbeitet.',
+      uebungen:'Wende das Prinzip an zwei neuen kleinen Beispielen an.',
+      werkstatt:'Lies die kurzen Unterlagen zum Praxisfall aus dem Alltag.',
+      entscheidung:'Triff eine begründete Entscheidung auf Basis der Unterlagen.',
+      abschluss:'Letzter Gegen-Check – danach kannst du die Aufgabe abhaken.'
+    };
     const links=[...bar.children];
     function display(n,focus=true){
       current=n;
@@ -88,12 +99,19 @@
         else links[i].removeAttribute('aria-current');
       });
       body.hidden=n>2;
+      if(divider)divider.hidden=active.id!=='aufgabe';
+      if(guide){
+        const pct=Math.round((n+1)/stages.length*100);
+        guide.innerHTML=`<div class="step-guide-row"><b>Schritt ${n+1} von ${stages.length} · ${active.name}</b><span>${stepHints[active.id]||''}</span></div><div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
+      }
       depth.hidden=!['vertiefung','uebungen'].includes(active.id);
       group.hidden=active.id!=='uebungen';
       if(workshop)workshop.hidden=!['werkstatt','entscheidung'].includes(active.id);
       const last=n===stages.length-1;
+      const done=progress.has(courseId);
+      const nextHref=article.dataset.nextHref, nextTitle=article.dataset.nextTitle;
       nav.innerHTML=`<button class="secondary" id="step-back" ${!n?'disabled':''}>← Zurück</button><small>${n+1} / ${stages.length}</small>${last?
-        `<button id="mark-done" ${progress.has(courseId)?'disabled':''}>${icon('check')} ${progress.has(courseId)?'Abgeschlossen':'Aufgabe abschließen'}</button>`:
+        `<div class="lesson-end-actions"><button id="mark-done" ${done?'disabled':''}>${icon('check')} ${done?'Abgeschlossen':'Aufgabe abschließen'}</button>${done&&nextHref?`<a class="button" href="${nextHref}">Weiter: ${nextTitle} →</a>`:''}</div>`:
         `<button id="step-more">${stages[n+1].name} →</button>`}`;
       get('step-back').onclick=()=>display(current-1);
       if(!last)get('step-more').onclick=()=>display(current+1);

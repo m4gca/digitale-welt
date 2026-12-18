@@ -3,15 +3,15 @@
 (()=>{
   const {asset,icon}=RL;
   const scene={
-    alltag:['musik','clips'],lernen:['bild','bild'],fehlerquote:['lupe'],entwicklung:['wort','buch'],
-    lernhilfe:['buch','wort'],daten:['wort','buch'],entwurf:['entwurf1','entwurf2'],einsatz:['buch','wort'],
+    alltag:['ki-netz','clips'],lernen:['ki-sortieren','ki-sortieren'],fehlerquote:['lupe'],entwicklung:['ki-netz','buch'],
+    lernhilfe:['buch','wort'],daten:['datenschutz','wort'],entwurf:['entwurf1','entwurf2'],einsatz:['ki-netz','wort'],
     bildpaar:['zug0','zug0'],rauschen:['bahn0','turm0'],prompt:['rad0','entwurf0'],versuchsplan:['bahn1'],
     bildserie:['bild','bild'],bildpruefung:['rad2'],maske:['zug0'],wegewahl:['rad2','bild'],reihenfolge:['rad2','bild'],
     vergleich:['turm1'],bildcheck:['zug0','zug1'],uebergabe:['bild'],melodie:['musik'],hoervergleich:['musik'],
-    tonauftrag:['mikro'],tontext:['musik'],tonfreigabe:['entwurf1'],termin:['entwurf1'],zahl:['lupe'],bewerbung:['buch','wort'],chat:['wort','lupe'],weiterleiten:['feed','wort'],
+    tonauftrag:['mikro'],tontext:['tonspur'],tonfreigabe:['tonspur'],termin:['entwurf1'],zahl:['lupe'],bewerbung:['buch','wort'],chat:['wort','lupe'],weiterleiten:['feed','wort'],
     kasse:['entwurf1'],abo:['clips'],abmelden:['clips'],zustimmung:['feed'],zahlen:['lupe'],
-    bauteile:['technik'],roboter:['technik'],sensor:['technik'],system:['arbeit'],bestellungen:['arbeit'],rechte:['arbeit'],
-    berufe:['technik','arbeit'],aufgaben:['arbeit'],jugendhaus:['entwurf1'],flohmarkt:['rad2'],stream:['clips'],'eigener-fall':['feed','lupe']
+    bauteile:['roboter'],roboter:['roboter'],sensor:['roboter'],system:['roboter'],bestellungen:['ablauf'],rechte:['datenschutz'],
+    berufe:['roboter','ablauf'],aufgaben:['ablauf'],jugendhaus:['entwurf1'],flohmarkt:['rad2'],stream:['clips'],'eigener-fall':['feed','lupe']
   };
   const brief=(key,i)=>{
     const name=scene[key][i]||scene[key][0];

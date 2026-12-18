@@ -32,7 +32,8 @@
   }
 
   function picture(image) {
-    const src = RL.workshopAssets?.[image.file] || 'assets/werkstatt/'+image.file;
+    const file = image.file.endsWith('.jpg') ? image.file.slice(0,-4)+'.webp' : image.file;
+    const src = RL.workshopAssets?.[file] || RL.workshopAssets?.[image.file] || 'assets/werkstatt/'+file;
     const source = ' src="'+esc(src)+'" width="'+image.width+'" height="'+image.height+'" loading="lazy"';
     const crops = image.crops?.map(({label,alt},index)=>'<figure class="workshop-crop"><img'+source+' data-crop="'+index+'" alt="'+esc(alt)+'"><figcaption>'+esc(label)+'</figcaption></figure>').join('');
     return '<div class="workshop-visual"><figure class="workshop-photo"><img'+source+' alt="'+esc(image.alt)+'">'+
